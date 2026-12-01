@@ -5,9 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SMKN Kasomalang — AI Paper Grader & Sheet Sync</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX untuk merender rumus matematika/kimia/fisika dengan rapi -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -106,6 +110,13 @@
     /* Font klasik dokumen resmi sekolah untuk pratinjau cetak */
     .official-paper-font {
       font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    /* Dukungan font Bahasa Arab yang jelas & proporsional */
+    .arabic-text {
+      font-family: 'Amiri', 'Traditional Arabic', 'Times New Roman', serif;
+      font-size: 1.25em;
+      line-height: 1.9;
     }
 
     /* Gaya bulatan OMR LJK */
@@ -519,7 +530,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
             <h3 class="text-lg font-bold text-slate-900">A. Soal Pilihan Ganda</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Tulis naskah pertanyaan beserta opsi A–E (akan tercetak rapi pada lembar soal) dan tentukan kunci jawabannya.</p>
+            <p class="text-xs sm:text-sm text-slate-600">Mendukung <strong>Upload Gambar Soal</strong>, <strong>Teks Arab (RTL)</strong>, dan <strong>Rumus Matematika</strong> (apit dengan <code>$...$</code>, misal <code>$\frac{1}{2}mv^2$</code>).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openQuickBulkModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
@@ -541,7 +552,7 @@
         <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
             <h3 class="text-lg font-bold text-slate-900">B. Soal Uraian</h3>
-            <p class="text-xs sm:text-sm text-slate-600">Tulis pertanyaan uraian, kunci/rubrik penilaian AI, serta jumlah baris jawaban kosong di kertas cetak.</p>
+            <p class="text-xs sm:text-sm text-slate-600">Mendukung gambar ilustrasi soal, tulisan Arab (RTL), rumus <code>$...$</code>, serta kunci rubrik AI.</p>
           </div>
           <button type="button" onclick="addQuestionRow('ESAI')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
             <span>+ Tambah Soal Uraian</span>
@@ -1343,6 +1354,36 @@ function createJsonResponse(obj) {
     // =========================================================================
     // 2. INITIALIZATION & NAVIGATION
     // =========================================================================
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function compressImageDataUrl(dataUrl, maxWidth = 1280, quality = 0.82, callback) {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        callback(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => callback(dataUrl);
+      img.src = dataUrl;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('apps-script-code-box').value = APPS_SCRIPT_TEMPLATE;
       loadSavedState();
@@ -1879,6 +1920,8 @@ function createJsonResponse(obj) {
           number: nextNum,
           type: 'PG',
           questionText: '',
+          imageDataUrl: '',
+          isArabic: false,
           options: { A: '', B: '', C: '', D: '', E: '' },
           key: 'A',
           weight: 10
@@ -1888,6 +1931,8 @@ function createJsonResponse(obj) {
           number: nextNum,
           type: 'ESAI',
           questionText: '',
+          imageDataUrl: '',
+          isArabic: false,
           key: '',
           weight: 20,
           answerLines: 4
@@ -1912,6 +1957,39 @@ function createJsonResponse(obj) {
       saveQuestions();
     }
 
+    function toggleQuestionArabic(index) {
+      questions[index].isArabic = !questions[index].isArabic;
+      renderQuestionsTable();
+      saveQuestions();
+    }
+
+    function insertFormulaSnippet(index, snippet) {
+      const current = questions[index].questionText || '';
+      questions[index].questionText = current ? `${current} ${snippet}` : snippet;
+      renderQuestionsTable();
+      saveQuestions();
+    }
+
+    function handleQuestionImageUpload(index, file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        compressImageDataUrl(e.target.result, 900, 0.85, (compressedUrl) => {
+          questions[index].imageDataUrl = compressedUrl;
+          renderQuestionsTable();
+          saveQuestions();
+          showToast(`Gambar soal No. ${questions[index].number} berhasil dilampirkan!`, 'success');
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeQuestionImage(index) {
+      questions[index].imageDataUrl = '';
+      renderQuestionsTable();
+      saveQuestions();
+    }
+
     function updateQuestionOption(index, optKey, value) {
       if (!questions[index].options) {
         questions[index].options = { A: '', B: '', C: '', D: '', E: '' };
@@ -1933,13 +2011,26 @@ function createJsonResponse(obj) {
       } else {
         pgContainer.innerHTML = pgItems.map(({ q, idx }) => {
           const opts = q.options || { A: '', B: '', C: '', D: '', E: '' };
+          const isRtl = Boolean(q.isArabic);
           return `
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs font-bold text-slate-600">No.</span>
                   <input type="number" min="1" value="${q.number}" onchange="updateQuestionField(${idx}, 'number', this.value)" class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-sm font-bold text-center bg-white" />
                   <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 text-xs font-bold">Pilihan Ganda</span>
+                  <button type="button" onclick="toggleQuestionArabic(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${isRtl ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}" title="Aktifkan tata letak kanan-ke-kiri untuk Bahasa Arab">
+                    ${isRtl ? '✓ Mode Arab (RTL)' : 'عربي Arab (RTL)'}
+                  </button>
+                  <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                    <span>🖼️ ${q.imageDataUrl ? 'Ganti Gambar' : 'Upload Gambar'}</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="handleQuestionImageUpload(${idx}, this.files[0])" />
+                  </label>
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" onclick="insertFormulaSnippet(${idx}, '$\\\\frac{a}{b}$')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-mono hover:bg-slate-100" title="Sisipkan Pecahan">a/b</button>
+                    <button type="button" onclick="insertFormulaSnippet(${idx}, '$\\\\sqrt{x}$')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-mono hover:bg-slate-100" title="Sisipkan Akar">&radic;x</button>
+                    <button type="button" onclick="insertFormulaSnippet(${idx}, '$x^{2}$')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-mono hover:bg-slate-100" title="Sisipkan Pangkat">x&sup2;</button>
+                  </div>
                 </div>
                 <div class="flex items-center gap-3">
                   <div class="flex items-center gap-1.5">
@@ -1960,15 +2051,22 @@ function createJsonResponse(obj) {
                 </div>
               </div>
 
+              ${q.imageDataUrl ? `
+                <div class="relative inline-block border border-slate-300 rounded-xl p-2 bg-white">
+                  <img src="${q.imageDataUrl}" alt="Gambar Soal" class="max-h-40 rounded-lg object-contain" />
+                  <button type="button" onclick="removeQuestionImage(${idx})" class="mt-1.5 block text-[11px] font-bold text-rose-600 hover:underline">Hapus Gambar</button>
+                </div>
+              ` : ''}
+
               <div>
-                <textarea rows="2" oninput="updateQuestionField(${idx}, 'questionText', this.value)" placeholder="Tulis teks pertanyaan Pilihan Ganda di sini..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-600 outline-none">${escapeHtml(q.questionText || '')}</textarea>
+                <textarea rows="2" dir="${isRtl ? 'rtl' : 'ltr'}" oninput="updateQuestionField(${idx}, 'questionText', this.value)" placeholder="${isRtl ? 'اكتب نص السؤال هنا...' : 'Tulis pertanyaan PG, teks Arab, atau rumus (contoh: Hitung nilai $\\frac{1}{2} + \\sqrt{16}$)...'}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-600 outline-none ${isRtl ? 'arabic-text text-right' : ''}">${escapeHtml(q.questionText || '')}</textarea>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
                 ${['A', 'B', 'C', 'D', 'E'].map(opt => `
                   <div class="flex items-center gap-1.5 bg-white border ${q.key === opt ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-slate-300'} rounded-lg px-2.5 py-1.5">
                     <span class="text-xs font-extrabold ${q.key === opt ? 'text-emerald-700' : 'text-slate-600'}">${opt}.</span>
-                    <input type="text" value="${escapeHtml(opts[opt] || '')}" oninput="updateQuestionOption(${idx}, '${opt}', this.value)" placeholder="Opsi ${opt}" class="w-full text-xs focus:outline-none" />
+                    <input type="text" dir="${isRtl ? 'rtl' : 'ltr'}" value="${escapeHtml(opts[opt] || '')}" oninput="updateQuestionOption(${idx}, '${opt}', this.value)" placeholder="Opsi ${opt}" class="w-full text-xs focus:outline-none ${isRtl ? 'arabic-text text-right' : ''}" />
                   </div>
                 `).join('')}
               </div>
@@ -1981,13 +2079,27 @@ function createJsonResponse(obj) {
       if (esaiItems.length === 0) {
         esaiContainer.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 border border-dashed border-slate-200 rounded-xl">Belum ada soal Uraian. Klik <strong>"+ Tambah Soal Uraian"</strong> di atas.</div>`;
       } else {
-        esaiContainer.innerHTML = esaiItems.map(({ q, idx }) => `
+        esaiContainer.innerHTML = esaiItems.map(({ q, idx }) => {
+          const isRtl = Boolean(q.isArabic);
+          return `
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-bold text-slate-600">No.</span>
                 <input type="number" min="1" value="${q.number}" onchange="updateQuestionField(${idx}, 'number', this.value)" class="w-16 rounded-lg border border-slate-300 px-2 py-1 text-sm font-bold text-center bg-white" />
                 <span class="px-2 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">Soal Uraian</span>
+                <button type="button" onclick="toggleQuestionArabic(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${isRtl ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">
+                  ${isRtl ? '✓ Mode Arab (RTL)' : 'عربي Arab (RTL)'}
+                </button>
+                <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                  <span>🖼️ ${q.imageDataUrl ? 'Ganti Gambar' : 'Upload Gambar'}</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleQuestionImageUpload(${idx}, this.files[0])" />
+                </label>
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="insertFormulaSnippet(${idx}, '$\\\\frac{a}{b}$')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-mono hover:bg-slate-100">a/b</button>
+                  <button type="button" onclick="insertFormulaSnippet(${idx}, '$\\\\sqrt{x}$')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-mono hover:bg-slate-100">&radic;x</button>
+                  <button type="button" onclick="insertFormulaSnippet(${idx}, '$x^{2}$')" class="px-2 py-1 rounded bg-white border border-slate-300 text-[11px] font-mono hover:bg-slate-100">x&sup2;</button>
+                </div>
               </div>
               <div class="flex flex-wrap items-center gap-3">
                 <div class="flex items-center gap-1.5">
@@ -2006,10 +2118,17 @@ function createJsonResponse(obj) {
               </div>
             </div>
 
+            ${q.imageDataUrl ? `
+              <div class="relative inline-block border border-slate-300 rounded-xl p-2 bg-white">
+                <img src="${q.imageDataUrl}" alt="Gambar Soal Uraian" class="max-h-40 rounded-lg object-contain" />
+                <button type="button" onclick="removeQuestionImage(${idx})" class="mt-1.5 block text-[11px] font-bold text-rose-600 hover:underline">Hapus Gambar</button>
+              </div>
+            ` : ''}
+
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Pertanyaan Soal Uraian (Tercetak di Kertas)</label>
-                <textarea rows="3" oninput="updateQuestionField(${idx}, 'questionText', this.value)" placeholder="Tulis pertanyaan uraian untuk siswa..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-600 outline-none">${escapeHtml(q.questionText || '')}</textarea>
+                <textarea rows="3" dir="${isRtl ? 'rtl' : 'ltr'}" oninput="updateQuestionField(${idx}, 'questionText', this.value)" placeholder="${isRtl ? 'اكتب سؤال المقال هنا...' : 'Tulis pertanyaan uraian, teks Arab, atau rumus $...$'}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:border-indigo-600 outline-none ${isRtl ? 'arabic-text text-right' : ''}">${escapeHtml(q.questionText || '')}</textarea>
               </div>
               <div>
                 <label class="block text-[11px] font-bold text-indigo-700 uppercase mb-1">Kunci Jawaban & Rubrik Penilaian AI (Tidak Tercetak)</label>
@@ -2017,7 +2136,7 @@ function createJsonResponse(obj) {
               </div>
             </div>
           </div>
-        `).join('');
+        `}).join('');
       }
 
       updateQuestionTotals();
@@ -2060,134 +2179,10 @@ function createJsonResponse(obj) {
       document.getElementById('template-modal').classList.remove('hidden');
     }
 
-    function renderPrintableDocument() {
-      document.getElementById('print-kop-1').textContent = document.getElementById('kop-line1').value || DEFAULT_LETTERHEAD.kop1;
-      document.getElementById('print-kop-2').textContent = document.getElementById('kop-line2').value || DEFAULT_LETTERHEAD.kop2;
-      document.getElementById('print-kop-3').textContent = document.getElementById('kop-line3').value || DEFAULT_LETTERHEAD.kop3;
-      document.getElementById('print-kop-4').textContent = document.getElementById('kop-line4').value || DEFAULT_LETTERHEAD.kop4;
-      document.getElementById('print-kop-5').textContent = document.getElementById('kop-line5').value || DEFAULT_LETTERHEAD.kop5;
-      document.getElementById('print-kop-6').textContent = document.getElementById('kop-line6').value || DEFAULT_LETTERHEAD.kop6;
-
-      const logoContainer = document.getElementById('print-logo-container');
-      if (customLogoDataUrl) {
-        logoContainer.innerHTML = `<img src="${customLogoDataUrl}" alt="Logo Sekolah" class="max-w-full max-h-full object-contain" />`;
-      } else {
-        logoContainer.innerHTML = `
-          <svg viewBox="0 0 120 140" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15,15 Q60,5 105,15 L105,75 Q105,115 60,132 Q15,115 15,75 Z" fill="#16a34a" stroke="#ca8a04" stroke-width="5"/>
-            <path d="M22,22 Q60,13 98,22 L98,73 Q98,107 60,123 Q22,107 22,73 Z" fill="#15803d" stroke="#facc15" stroke-width="2"/>
-            <path d="M32,85 Q24,55 38,32" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
-            <path d="M88,85 Q96,55 82,32" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
-            <polygon points="35,78 60,46 85,78" fill="#0f172a"/>
-            <polygon points="52,56 60,46 68,56" fill="#ffffff"/>
-            <path d="M58,28 C64,34 65,48 58,64 C55,52 54,38 58,28 Z" fill="#ffffff" stroke="#0f172a" stroke-width="1"/>
-            <path d="M28,78 L92,78 L86,98 Q60,115 34,98 Z" fill="#0284c7"/>
-            <path d="M32,86 L88,86 M36,94 L84,94" stroke="#ffffff" stroke-width="2" stroke-dasharray="6,4"/>
-            <path d="M12,106 Q60,126 108,106 L104,118 Q60,136 16,118 Z" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
-            <text x="60" y="121" font-size="6.5" font-weight="bold" text-anchor="middle" fill="#1e293b">GEMAH RIPAH REPEH RAPIH</text>
-          </svg>
-        `;
-      }
-
-      document.getElementById('print-title-1').textContent = document.getElementById('exam-title-1').value || DEFAULT_LETTERHEAD.title1;
-      document.getElementById('print-title-2').textContent = document.getElementById('exam-title-2').value || DEFAULT_LETTERHEAD.title2;
-      document.getElementById('print-academic-year').textContent = document.getElementById('exam-academic-year').value || DEFAULT_LETTERHEAD.academicYear;
-
-      document.getElementById('print-cell-subject').textContent = document.getElementById('exam-subject').value || '';
-      document.getElementById('print-cell-day').textContent = document.getElementById('exam-day').value || '';
-      document.getElementById('print-cell-date').textContent = document.getElementById('exam-date').value || '';
-      document.getElementById('print-cell-duration').textContent = document.getElementById('exam-duration').value || '';
-      document.getElementById('print-cell-student-label').textContent = document.getElementById('exam-student-label').value || 'Nama Taruna/i';
-
-      const bodyContainer = document.getElementById('print-questions-body');
-      const pgQuestions = questions.filter(q => q.type === 'PG');
-      const esaiQuestions = questions.filter(q => q.type !== 'PG');
-      const pgCols = document.getElementById('print-pg-columns')?.value || '1';
-      const showLines = document.getElementById('print-show-answer-lines')?.checked ?? true;
-
-      let html = '';
-
-      // Bagian A. Soal Pilihan Ganda
-      html += `<div>
-        <p class="font-bold mb-2">A. &nbsp;&nbsp;Soal Pilihan Ganda</p>`;
-      if (pgQuestions.length > 0) {
-        html += `<div class="${pgCols === '2' ? 'grid grid-cols-2 gap-x-6 gap-y-3' : 'space-y-2.5'} pl-6">`;
-        pgQuestions.forEach(q => {
-          const opts = q.options || { A: '', B: '', C: '', D: '', E: '' };
-          html += `
-            <div class="break-inside-avoid">
-              <div class="flex items-start gap-2">
-                <span class="font-normal min-w-[18px]">${q.number}.</span>
-                <div class="flex-1">
-                  <p class="mb-1 whitespace-pre-wrap">${escapeHtml(q.questionText || '....................................................................................')}</p>
-                  <div class="space-y-0.5 pl-1">
-                    ${['A', 'B', 'C', 'D', 'E'].map(letter => `
-                      <div class="flex items-start gap-2">
-                        <span class="min-w-[18px]">${letter}.</span>
-                        <span class="whitespace-pre-wrap">${escapeHtml(opts[letter] || '....................')}</span>
-                      </div>
-                    `).join('')}
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        });
-        html += `</div>`;
-      } else {
-        html += `<p class="pl-6 italic text-slate-500 text-xs">(Belum ada butir soal pilihan ganda)</p>`;
-      }
-      html += `</div>`;
-
-      // Bagian B. Soal Uraian
-      html += `<div class="pt-2">
-        <p class="font-bold mb-2">B. &nbsp;&nbsp;Soal Uraian</p>`;
-      if (esaiQuestions.length > 0) {
-        html += `<div class="space-y-3 pl-6">`;
-        esaiQuestions.forEach(q => {
-          const lineCount = q.answerLines !== undefined ? Number(q.answerLines) : 4;
-          let linesHtml = '';
-          if (showLines && lineCount > 0) {
-            linesHtml = `<div class="mt-2 space-y-4 pt-2">
-              ${Array.from({ length: lineCount }).map(() => `<div class="border-b border-dotted border-black h-3"></div>`).join('')}
-            </div>`;
-          }
-          html += `
-            <div class="break-inside-avoid">
-              <div class="flex items-start gap-2">
-                <span class="min-w-[18px]">${q.number}.</span>
-                <div class="flex-1">
-                  <p class="whitespace-pre-wrap">${escapeHtml(q.questionText || '....................................................................................')}</p>
-                  ${linesHtml}
-                </div>
-              </div>
-            </div>
-          `;
-        });
-        html += `</div>`;
-      } else {
-        html += `<div class="pl-6"><p>1.</p></div>`;
-      }
-      html += `</div>`;
-
-      bodyContainer.innerHTML = html;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
     function closeTemplateModal() {
       document.getElementById('template-modal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // 4B. GENERATOR LJK KHUSUS (OMR) & DETEKSI OPTIK LOKAL DI BROWSER
-    // =========================================================================
     function openLJKModal() {
       renderLJKDocument();
       document.getElementById('ljk-modal').classList.remove('hidden');
@@ -2197,37 +2192,38 @@ function createJsonResponse(obj) {
       document.getElementById('ljk-modal').classList.add('hidden');
     }
 
-    function getLJKSlotCount() {
-      const sel = document.getElementById('ljk-pg-slots')?.value || 'auto';
-      const pgCount = questions.filter(q => q.type === 'PG').length;
-      if (sel !== 'auto') return Number(sel) || 20;
-      if (pgCount <= 20) return 20;
-      if (pgCount <= 30) return 30;
-      if (pgCount <= 40) return 40;
-      return 50;
-    }
-
     function renderLJKDocument() {
-      document.getElementById('ljk-school-name').textContent = document.getElementById('kop-line4').value || DEFAULT_LETTERHEAD.kop4;
-      document.getElementById('ljk-exam-title').textContent = `LEMBAR JAWABAN KOMPUTER (LJK) — ${document.getElementById('exam-title-1').value || DEFAULT_LETTERHEAD.title1}`;
-      document.getElementById('ljk-label-student').textContent = document.getElementById('exam-student-label').value || 'Nama Taruna/i';
-      document.getElementById('ljk-cell-subject').textContent = document.getElementById('exam-subject').value || '';
+      const subject = document.getElementById('exam-subject').value || '-';
+      const title1 = document.getElementById('exam-title-1').value || DEFAULT_LETTERHEAD.title1;
+      const kop4 = document.getElementById('kop-line4').value || DEFAULT_LETTERHEAD.kop4;
+      const studentLabel = document.getElementById('exam-student-label').value || 'Nama Taruna/i';
 
-      const totalSlots = getLJKSlotCount();
+      document.getElementById('ljk-school-name').textContent = kop4;
+      document.getElementById('ljk-exam-title').textContent = `LEMBAR JAWABAN KOMPUTER (LJK) — ${title1}`;
+      document.getElementById('ljk-label-student').textContent = studentLabel;
+      document.getElementById('ljk-cell-subject').textContent = subject;
+
+      const pgQuestions = questions.filter(q => q.type === 'PG');
+      const esaiQuestions = questions.filter(q => q.type !== 'PG');
+      const slotSelect = document.getElementById('ljk-pg-slots')?.value || 'auto';
+      const totalSlots = slotSelect === 'auto'
+        ? Math.max(20, Math.ceil((pgQuestions.length || 20) / 10) * 10)
+        : Number(slotSelect);
+
+      const gridContainer = document.getElementById('ljk-omr-grid');
       const cols = 4;
-      const rowsPerCol = Math.ceil(totalSlots / cols);
-      const gridEl = document.getElementById('ljk-omr-grid');
-
+      const perCol = Math.ceil(totalSlots / cols);
       let gridHtml = '';
+
       for (let c = 0; c < cols; c++) {
-        gridHtml += `<div class="border border-slate-400 rounded p-1.5 space-y-1">`;
-        for (let r = 0; r < rowsPerCol; r++) {
-          const num = c * rowsPerCol + r + 1;
+        gridHtml += `<div class="border border-black p-2 space-y-1.5">`;
+        for (let r = 0; r < perCol; r++) {
+          const num = c * perCol + r + 1;
           if (num > totalSlots) break;
           gridHtml += `
-            <div class="flex items-center justify-between gap-1 text-[10px]">
-              <span class="font-bold w-5 text-right pr-1">${num}.</span>
-              <div class="flex items-center gap-1">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold w-6 text-right pr-1.5">${num}.</span>
+              <div class="flex items-center gap-1.5">
                 ${['A', 'B', 'C', 'D', 'E'].map(opt => `<span class="omr-bubble">${opt}</span>`).join('')}
               </div>
             </div>
@@ -2235,332 +2231,69 @@ function createJsonResponse(obj) {
         }
         gridHtml += `</div>`;
       }
-      gridEl.innerHTML = gridHtml;
+      gridContainer.innerHTML = gridHtml;
 
-      const essayEl = document.getElementById('ljk-essay-boxes');
-      const esaiList = questions.filter(q => q.type !== 'PG');
-      const boxCount = Math.max(esaiList.length, 3);
+      const essayContainer = document.getElementById('ljk-essay-boxes');
+      const essayCount = Math.max(2, esaiQuestions.length);
       let essayHtml = '';
-      for (let i = 0; i < boxCount; i++) {
-        const qNum = esaiList[i] ? esaiList[i].number : (i + 1);
+      for (let i = 0; i < essayCount; i++) {
+        const qNum = esaiQuestions[i] ? esaiQuestions[i].number : (i + 1);
         essayHtml += `
-          <div class="border border-slate-500 p-2">
+          <div class="border border-black p-2">
             <p class="text-[10px] font-bold mb-1">Jawaban Uraian No. ${qNum}:</p>
-            <div class="space-y-3.5 pt-2">
-              <div class="border-b border-dotted border-slate-600 h-2.5"></div>
-              <div class="border-b border-dotted border-slate-600 h-2.5"></div>
-              <div class="border-b border-dotted border-slate-600 h-2.5"></div>
+            <div class="space-y-4 pt-1">
+              <div class="border-b border-dotted border-slate-500 h-3"></div>
+              <div class="border-b border-dotted border-slate-500 h-3"></div>
+              <div class="border-b border-dotted border-slate-500 h-3"></div>
             </div>
           </div>
         `;
       }
-      essayEl.innerHTML = essayHtml;
-    }
-
-    /**
-     * Pembaca OMR Lokal berbasis HTML5 Canvas untuk LJK Khusus:
-     * Mendeteksi 4 kotak hitam sudut (anchor markers), melakukan kalibrasi perspektif,
-     * dan menghitung kehitaman piksel setiap bulatan A-E dalam < 50ms tanpa menunggu AI.
-     */
-    function scanOMRBubblesLocally(dataUrl, pgQuestions) {
-      return new Promise((resolve) => {
-        if (!pgQuestions || pgQuestions.length === 0) {
-          resolve({ detected: false, answers: {} });
-          return;
-        }
-        const img = new Image();
-        img.onload = () => {
-          const w = 800;
-          const h = Math.round((img.height / img.width) * w);
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-
-          const imgData = ctx.getImageData(0, 0, w, h).data;
-          const isDark = (x, y) => {
-            const ix = Math.max(0, Math.min(w - 1, Math.round(x)));
-            const iy = Math.max(0, Math.min(h - 1, Math.round(y)));
-            const idx = (iy * w + ix) * 4;
-            const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
-            return lum < 125;
-          };
-
-          // Cari pusat 4 kotak hitam sudut (Top-Left, Top-Right, Bottom-Left, Bottom-Right)
-          const findCornerAnchor = (x0, y0, x1, y1) => {
-            let sumX = 0, sumY = 0, count = 0;
-            for (let y = y0; y < y1; y += 2) {
-              for (let x = x0; x < x1; x += 2) {
-                if (isDark(x, y)) {
-                  sumX += x;
-                  sumY += y;
-                  count++;
-                }
-              }
-            }
-            return count > 25 ? { x: sumX / count, y: sumY / count } : null;
-          };
-
-          const tl = findCornerAnchor(0, 0, w * 0.14, h * 0.14);
-          const tr = findCornerAnchor(w * 0.86, 0, w, h * 0.14);
-          const bl = findCornerAnchor(0, h * 0.86, w * 0.14, h);
-          const br = findCornerAnchor(w * 0.86, h * 0.86, w, h);
-
-          if (!tl || !tr || !bl || !br) {
-            resolve({ detected: false, answers: {} });
-            return;
-          }
-
-          // Pemetaan koordinat relatif berdasarkan 4 sudut jangkar (Bilinear Interpolation)
-          const mapPoint = (u, v) => {
-            const topX = tl.x + (tr.x - tl.x) * u;
-            const topY = tl.y + (tr.y - tl.y) * u;
-            const botX = bl.x + (br.x - bl.x) * u;
-            const botY = bl.y + (br.y - bl.y) * u;
-            return {
-              x: topX + (botX - topX) * v,
-              y: topY + (botY - topY) * v
-            };
-          };
-
-          const totalSlots = getLJKSlotCount();
-          const cols = 4;
-          const rowsPerCol = Math.ceil(totalSlots / cols);
-          const answers = {};
-
-          // Area grid OMR pada LJK berada pada v = 0.235 s/d 0.455
-          const gridTopV = 0.242;
-          const gridHeightV = 0.205;
-          const colStartU = [0.075, 0.295, 0.515, 0.735];
-          const optStepU = 0.031;
-
-          pgQuestions.forEach(q => {
-            const num = Number(q.number);
-            if (num < 1 || num > totalSlots) return;
-            const colIdx = Math.floor((num - 1) / rowsPerCol);
-            const rowIdx = (num - 1) % rowsPerCol;
-            const v = gridTopV + ((rowIdx + 0.5) / rowsPerCol) * gridHeightV;
-
-            let bestOpt = '';
-            let bestRatio = 0;
-
-            ['A', 'B', 'C', 'D', 'E'].forEach((opt, oIdx) => {
-              const u = colStartU[colIdx] + oIdx * optStepU;
-              const pt = mapPoint(u, v);
-              let darkPixels = 0, totalPixels = 0;
-              for (let dy = -4; dy <= 4; dy++) {
-                for (let dx = -4; dx <= 4; dx++) {
-                  if (dx * dx + dy * dy <= 16) {
-                    totalPixels++;
-                    if (isDark(pt.x + dx, pt.y + dy)) darkPixels++;
-                  }
-                }
-              }
-              const ratio = darkPixels / Math.max(1, totalPixels);
-              if (ratio > bestRatio) {
-                bestRatio = ratio;
-                bestOpt = opt;
-              }
-            });
-
-            answers[num] = bestRatio >= 0.48 ? bestOpt : '(Kosong)';
-          });
-
-          resolve({ detected: true, answers });
-        };
-        img.onerror = () => resolve({ detected: false, answers: {} });
-        img.src = dataUrl;
-      });
-    }
-
-    // Generate Simulasi LJK Khusus Terisi (4 Corner Markers + Bulatan Hitam + Esai)
-    function generateDemoLJKSheet() {
-      const sampleStudents = [
-        {
-          name: 'Raka Pratama Wijaya',
-          absen: '14',
-          pg: { 1: 'B', 2: 'D', 3: 'A' },
-          esai1: 'Algoritma adalah urutan langkah-langkah logis dan sistematis untuk memecahkan masalah. Contohnya resep memasak.',
-          esai2: 'RAM adalah memori sementara (volatile), sedangkan SSD/Harddisk menyimpan data secara permanen.'
-        },
-        {
-          name: 'Nadia Putri Maharani',
-          absen: '21',
-          pg: { 1: 'B', 2: 'C', 3: 'A' },
-          esai1: 'Algoritma merupakan susunan langkah logis dalam menyelesaikan masalah pemrograman. Contohnya urutan mencuci pakaian.',
-          esai2: 'RAM untuk menjalankan aplikasi sementara saat menyala, kalau SSD untuk menyimpan data permanen.'
-        }
-      ];
-
-      const sample = sampleStudents[scanQueue.length % sampleStudents.length];
-      const className = document.getElementById('exam-class').value || 'X RPL 1';
-      const subject = document.getElementById('exam-subject').value || 'Pemrograman Dasar';
-      const totalSlots = getLJKSlotCount();
-
-      const canvas = document.createElement('canvas');
-      canvas.width = 900;
-      canvas.height = 1270;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // 4 Corner Anchor Markers (untuk kalibrasi OMR)
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(25, 25, 28, 28);
-      ctx.fillRect(canvas.width - 53, 25, 28, 28);
-      ctx.fillRect(25, canvas.height - 53, 28, 28);
-      ctx.fillRect(canvas.width - 53, canvas.height - 53, 28, 28);
-
-      // Header Box
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(65, 65, 770, 75);
-      ctx.font = 'bold 17px Georgia, serif';
-      ctx.fillText(document.getElementById('kop-line4').value || DEFAULT_LETTERHEAD.kop4, 80, 92);
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText('LEMBAR JAWABAN KOMPUTER (LJK) — ASESMEN SUMATIF', 80, 115);
-
-      // Identity Table
-      ctx.strokeRect(65, 152, 770, 68);
-      ctx.beginPath();
-      ctx.moveTo(65, 186); ctx.lineTo(835, 186);
-      ctx.moveTo(210, 152); ctx.lineTo(210, 220);
-      ctx.moveTo(540, 152); ctx.lineTo(540, 220);
-      ctx.moveTo(660, 152); ctx.lineTo(660, 220);
-      ctx.stroke();
-
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText('Nama Taruna/i', 75, 174);
-      ctx.fillText('Mata Pelajaran', 75, 208);
-      ctx.fillText('No. Absen', 550, 174);
-      ctx.fillText('Kelas', 550, 208);
-      ctx.font = '12px sans-serif';
-      ctx.fillText(subject.substring(0, 32), 220, 208);
-
-      // Tulisan tangan identitas
-      ctx.fillStyle = '#1d4ed8';
-      ctx.font = 'italic bold 16px Georgia, serif';
-      ctx.fillText(sample.name, 220, 174);
-      ctx.fillText(sample.absen, 675, 174);
-      ctx.fillText(className, 675, 208);
-
-      // Grid Bulatan OMR
-      ctx.strokeStyle = '#000000';
-      ctx.strokeRect(65, 235, 770, 345);
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText('I. JAWABAN PILIHAN GANDA (OMR SCAN AREA)', 80, 258);
-
-      const cols = 4;
-      const rowsPerCol = Math.ceil(totalSlots / cols);
-      const colStartU = [0.075, 0.295, 0.515, 0.735];
-      const optStepU = 0.031;
-      const gridTopV = 0.242;
-      const gridHeightV = 0.205;
-
-      // Koordinat anchor center: tl=(39,39), tr=(861,39), bl=(39,1231), br=(861,1231)
-      const spanX = 861 - 39;
-      const spanY = 1231 - 39;
-
-      for (let num = 1; num <= totalSlots; num++) {
-        const colIdx = Math.floor((num - 1) / rowsPerCol);
-        const rowIdx = (num - 1) % rowsPerCol;
-        const v = gridTopV + ((rowIdx + 0.5) / rowsPerCol) * gridHeightV;
-        const py = 39 + v * spanY;
-        const numX = 39 + (colStartU[colIdx] - 0.032) * spanX;
-
-        ctx.fillStyle = '#000000';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText(`${num}.`, numX, py + 4);
-
-        const chosen = sample.pg[num] || (questions.find(q => q.type === 'PG' && Number(q.number) === num)?.key) || '';
-        ['A', 'B', 'C', 'D', 'E'].forEach((opt, oIdx) => {
-          const u = colStartU[colIdx] + oIdx * optStepU;
-          const px = 39 + u * spanX;
-          ctx.beginPath();
-          ctx.arc(px, py, 8.5, 0, Math.PI * 2);
-          if (opt === chosen) {
-            ctx.fillStyle = '#0f172a';
-            ctx.fill();
-          } else {
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '9px sans-serif';
-            ctx.fillText(opt, px - 3, py + 3);
-          }
-        });
-      }
-
-      // Kotak Jawaban Uraian
-      ctx.strokeStyle = '#000000';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(65, 595, 770, 615);
-      ctx.fillStyle = '#000000';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText('II. JAWABAN SOAL URAIAN (AI HANDWRITING AREA)', 80, 620);
-
-      let ey = 655;
-      const esaiList = questions.filter(q => q.type !== 'PG');
-      [sample.esai1, sample.esai2].forEach((ansText, idx) => {
-        const qNum = esaiList[idx] ? esaiList[idx].number : (idx + 1);
-        ctx.fillStyle = '#000000';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText(`Jawaban Uraian No. ${qNum}:`, 85, ey);
-        ey += 26;
-        wrapCanvasText(ctx, ansText, 95, ey, 720, 26, '#1d4ed8', 'italic 17px Georgia, serif');
-        ey += 140;
-      });
-
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-      scanQueue.push({
-        id: 'ljk_' + Date.now(),
-        fileName: `LJK_${sample.name.replace(/\s+/g, '_')}.jpg`,
-        dataUrl: dataUrl,
-        mimeType: 'image/jpeg',
-        status: 'waiting',
-        errorMsg: ''
-      });
-      renderScanQueue();
-      showToast(`Simulasi LJK Khusus "${sample.name}" ditambahkan! Klik "Mulai Koreksi Cepat Semua".`, 'success');
+      essayContainer.innerHTML = essayHtml;
     }
 
     function setupDropzone() {
-      const dz = document.getElementById('dropzone');
-      if (!dz) return;
-      ['dragenter', 'dragover'].forEach(evt => {
-        dz.addEventListener(evt, e => {
+      const dropzone = document.getElementById('dropzone');
+      if (!dropzone) return;
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropzone.addEventListener(evtName, e => {
           e.preventDefault();
-          dz.classList.add('border-indigo-500', 'bg-indigo-50/70');
+          e.stopPropagation();
+          dropzone.classList.add('border-indigo-600', 'bg-indigo-50/70');
         });
       });
-      ['dragleave', 'drop'].forEach(evt => {
-        dz.addEventListener(evt, e => {
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropzone.addEventListener(evtName, e => {
           e.preventDefault();
-          dz.classList.remove('border-indigo-500', 'bg-indigo-50/70');
+          e.stopPropagation();
+          dropzone.classList.remove('border-indigo-600', 'bg-indigo-50/70');
         });
       });
-      dz.addEventListener('drop', e => {
-        if (e.dataTransfer && e.dataTransfer.files) {
-          handleFilesSelected(e.dataTransfer.files);
+
+      dropzone.addEventListener('drop', e => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          handleFilesSelected(files);
         }
       });
     }
 
     function handleFilesSelected(fileList) {
-      const files = Array.from(fileList);
-      if (files.length === 0) return;
+      if (!fileList || fileList.length === 0) return;
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (files.length === 0) {
+        showToast('Pilih file gambar (JPG, PNG, WEBP).', 'warning');
+        return;
+      }
 
-      files.forEach(file => {
-        if (!file.type.startsWith('image/')) return;
+      files.forEach((file, idx) => {
         const reader = new FileReader();
         reader.onload = e => {
-          compressImageDataUrl(e.target.result, 1400, 0.85, (compressedUrl) => {
+          compressImageDataUrl(e.target.result, 1280, 0.84, compressedUrl => {
             scanQueue.push({
-              id: 'scan_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+              id: 'file_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6),
               fileName: file.name,
               dataUrl: compressedUrl,
               mimeType: 'image/jpeg',
@@ -2573,46 +2306,25 @@ function createJsonResponse(obj) {
         reader.readAsDataURL(file);
       });
 
-      showToast(`${files.length} lembar jawaban ditambahkan ke antrean.`, 'info');
+      showToast(`${files.length} lembar jawaban ditambahkan ke antrean.`, 'success');
+      const inputEl = document.getElementById('file-input-scans');
+      if (inputEl) inputEl.value = '';
     }
 
-    function compressImageDataUrl(dataUrl, maxDim, quality, callback) {
-      const img = new Image();
-      img.onload = () => {
-        let w = img.width;
-        let h = img.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) {
-            h = Math.round((h * maxDim) / w);
-            w = maxDim;
-          } else {
-            w = Math.round((w * maxDim) / h);
-            h = maxDim;
-          }
-        }
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        callback(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.src = dataUrl;
-    }
-
-    // Camera Functions
     async function openCameraModal() {
       const modal = document.getElementById('camera-modal');
       const video = document.getElementById('camera-video');
+      modal.classList.remove('hidden');
+
       try {
         cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+          video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
         video.srcObject = cameraStream;
-        modal.classList.remove('hidden');
       } catch (err) {
-        showToast('Tidak dapat mengakses kamera. Pastikan izin kamera diaktifkan.', 'error');
+        closeCameraModal();
+        showToast('Kamera tidak dapat diakses. Pastikan izin kamera aktif.', 'error');
       }
     }
 
@@ -2837,10 +2549,214 @@ function createJsonResponse(obj) {
       showToast(`Lembar simulasi "${sample.name}" (SMKN Kasomalang) dibuat! Klik "Mulai Koreksi AI Semua".`, 'success');
     }
 
+    function generateDemoLJKSheet() {
+      const sampleStudents = [
+        {
+          name: 'Ahmad Fauzi Ramdhani',
+          absen: '04',
+          pg: { 1: 'B', 2: 'D', 3: 'A' },
+          esai1: 'Algoritma adalah urutan langkah logis dan sistematis untuk menyelesaikan masalah pemrograman. Contohnya langkah menyeduh kopi.',
+          esai2: 'RAM bersifat sementara (volatile) saat listrik menyala, sedangkan SSD/Harddisk menyimpan data secara permanen.'
+        },
+        {
+          name: 'Siti Nurhaliza Putri',
+          absen: '18',
+          pg: { 1: 'B', 2: 'D', 3: 'C' },
+          esai1: 'Algoritma merupakan langkah terstruktur memecahkan masalah. Contoh: urutan cara membuat mie instan.',
+          esai2: 'RAM memori kerja sementara, kalau SSD tempat simpan file permanen.'
+        }
+      ];
+
+      const sample = sampleStudents[scanQueue.length % sampleStudents.length];
+      const className = document.getElementById('exam-class').value || 'X RPL 1';
+      const subject = document.getElementById('exam-subject').value || 'Pemrograman Dasar';
+      const studentLabel = document.getElementById('exam-student-label').value || 'Nama Taruna/i';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 900;
+      canvas.height = 1270;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 4 Corner Calibration Markers
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(24, 24, 28, 28);
+      ctx.fillRect(canvas.width - 52, 24, 28, 28);
+      ctx.fillRect(24, canvas.height - 52, 28, 28);
+      ctx.fillRect(canvas.width - 52, canvas.height - 52, 28, 28);
+
+      // Header Box
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(65, 60, 770, 68);
+      ctx.font = 'bold 18px Georgia, serif';
+      ctx.fillText('SMKN KASOMALANG — LJK KHUSUS OMR', 80, 88);
+      ctx.font = '13px sans-serif';
+      ctx.fillText(`Kode Form: OMR-A4-V1 | ${subject}`, 80, 112);
+
+      // Identity Box
+      ctx.strokeRect(65, 140, 770, 70);
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(`${studentLabel}: `, 80, 166);
+      ctx.fillText(`Kelas: `, 520, 166);
+      ctx.fillText(`No. Absen: `, 520, 196);
+
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = 'italic bold 16px sans-serif';
+      ctx.fillText(sample.name, 205, 166);
+      ctx.fillText(className, 575, 166);
+      ctx.fillText(sample.absen, 605, 196);
+
+      // OMR Bubbles Grid
+      ctx.fillStyle = '#000000';
+      ctx.strokeRect(65, 225, 770, 310);
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('I. JAWABAN PILIHAN GANDA (OMR SCAN AREA)', 80, 248);
+
+      const pgList = questions.filter(q => q.type === 'PG');
+      const slotCount = Math.max(20, pgList.length);
+      const opts = ['A', 'B', 'C', 'D', 'E'];
+
+      for (let i = 0; i < Math.min(20, slotCount); i++) {
+        const qNum = i + 1;
+        const col = Math.floor(i / 5);
+        const row = i % 5;
+        const baseX = 85 + col * 185;
+        const baseY = 285 + row * 46;
+
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(`${qNum}.`, baseX, baseY + 5);
+
+        const matchedQ = pgList.find(q => Number(q.number) === qNum);
+        const chosenOpt = sample.pg[qNum] || (matchedQ ? matchedQ.key : '');
+
+        opts.forEach((opt, oIdx) => {
+          const cx = baseX + 34 + oIdx * 28;
+          const cy = baseY;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+          if (opt === chosenOpt) {
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.fillText(opt, cx - 3.5, cy + 3.5);
+          }
+        });
+      }
+
+      // Essay Box
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(65, 550, 770, 620);
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText('II. JAWABAN SOAL URAIAN', 80, 575);
+
+      const esaiList = questions.filter(q => q.type !== 'PG');
+      esaiList.slice(0, 2).forEach((q, idx) => {
+        const ey = 610 + idx * 240;
+        ctx.fillStyle = '#000000';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.fillText(`Jawaban Uraian No. ${q.number}:`, 85, ey);
+        const ans = idx === 0 ? sample.esai1 : sample.esai2;
+        wrapCanvasText(ctx, ans, 95, ey + 30, 710, 26, '#1d4ed8', 'italic 17px Georgia, serif');
+      });
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      scanQueue.push({
+        id: 'ljk_demo_' + Date.now(),
+        fileName: `LJK_${sample.name.replace(/\s+/g, '_')}.jpg`,
+        dataUrl: dataUrl,
+        mimeType: 'image/jpeg',
+        status: 'waiting',
+        errorMsg: '',
+        simulatedOMR: sample.pg
+      });
+      renderScanQueue();
+      showToast(`Simulasi LJK khusus "${sample.name}" siap dipindai!`, 'success');
+    }
+
+    async function scanOMRBubblesLocally(dataUrl, pgQuestions) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const answers = {};
+            let detectedAny = false;
+            const opts = ['A', 'B', 'C', 'D', 'E'];
+
+            // Cek kepadatan piksel pada grid LJK standar (900x1270) atau skala proporsional
+            const scaleX = img.width / 900;
+            const scaleY = img.height / 1270;
+
+            for (let i = 0; i < Math.min(20, pgQuestions.length); i++) {
+              const qNum = Number(pgQuestions[i].number) || (i + 1);
+              const col = Math.floor(i / 5);
+              const row = i % 5;
+              const baseX = (85 + col * 185) * scaleX;
+              const baseY = (285 + row * 46) * scaleY;
+
+              let darkestOpt = '';
+              let minBrightness = 255;
+
+              opts.forEach((opt, oIdx) => {
+                const cx = Math.round(baseX + (34 + oIdx * 28) * scaleX);
+                const cy = Math.round(baseY);
+                const radius = Math.max(3, Math.round(5 * Math.min(scaleX, scaleY)));
+                const imgData = ctx.getImageData(
+                  Math.max(0, cx - radius),
+                  Math.max(0, cy - radius),
+                  radius * 2,
+                  radius * 2
+                ).data;
+
+                let sum = 0;
+                let count = 0;
+                for (let p = 0; p < imgData.length; p += 4) {
+                  sum += (imgData[p] + imgData[p + 1] + imgData[p + 2]) / 3;
+                  count++;
+                }
+                const avgBrightness = count > 0 ? sum / count : 255;
+                if (avgBrightness < minBrightness) {
+                  minBrightness = avgBrightness;
+                  darkestOpt = opt;
+                }
+              });
+
+              if (minBrightness < 110 && darkestOpt) {
+                answers[qNum] = darkestOpt;
+                detectedAny = true;
+              }
+            }
+
+            resolve({ detected: detectedAny, answers });
+          } catch (e) {
+            resolve({ detected: false, answers: {} });
+          }
+        };
+        img.onerror = () => resolve({ detected: false, answers: {} });
+        img.src = dataUrl;
+      });
+    }
+
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, color, font) {
       ctx.fillStyle = color;
       ctx.font = font;
-      const words = text.split(' ');
+      const words = String(text || '').split(' ');
       let line = '';
       for (let n = 0; n < words.length; n++) {
         const testLine = line + words[n] + ' ';
@@ -2854,6 +2770,111 @@ function createJsonResponse(obj) {
         }
       }
       ctx.fillText(line, x, y);
+    }
+
+    function renderPrintableDocument() {
+      const logoContainer = document.getElementById('print-logo-container');
+      if (customLogoDataUrl) {
+        logoContainer.innerHTML = `<img src="${customLogoDataUrl}" alt="Logo" class="max-h-24 max-w-full object-contain" />`;
+      }
+
+      document.getElementById('print-kop-1').textContent = document.getElementById('kop-line1').value || DEFAULT_LETTERHEAD.kop1;
+      document.getElementById('print-kop-2').textContent = document.getElementById('kop-line2').value || DEFAULT_LETTERHEAD.kop2;
+      document.getElementById('print-kop-3').textContent = document.getElementById('kop-line3').value || DEFAULT_LETTERHEAD.kop3;
+      document.getElementById('print-kop-4').textContent = document.getElementById('kop-line4').value || DEFAULT_LETTERHEAD.kop4;
+      document.getElementById('print-kop-5').textContent = document.getElementById('kop-line5').value || DEFAULT_LETTERHEAD.kop5;
+      document.getElementById('print-kop-6').textContent = document.getElementById('kop-line6').value || DEFAULT_LETTERHEAD.kop6;
+
+      document.getElementById('print-title-1').textContent = document.getElementById('exam-title-1').value || DEFAULT_LETTERHEAD.title1;
+      document.getElementById('print-title-2').textContent = document.getElementById('exam-title-2').value || DEFAULT_LETTERHEAD.title2;
+      document.getElementById('print-academic-year').textContent = document.getElementById('exam-academic-year').value || DEFAULT_LETTERHEAD.academicYear;
+
+      document.getElementById('print-cell-subject').textContent = document.getElementById('exam-subject').value || '';
+      document.getElementById('print-cell-day').textContent = document.getElementById('exam-day').value || '';
+      document.getElementById('print-cell-date').textContent = document.getElementById('exam-date').value || '';
+      document.getElementById('print-cell-duration').textContent = document.getElementById('exam-duration').value || '';
+      document.getElementById('print-cell-student-label').textContent = document.getElementById('exam-student-label').value || DEFAULT_LETTERHEAD.studentLabel;
+
+      const bodyContainer = document.getElementById('print-questions-body');
+      const pgCols = document.getElementById('print-pg-columns')?.value || '1';
+      const showLines = document.getElementById('print-show-answer-lines')?.checked ?? true;
+
+      const pgItems = questions.filter(q => q.type === 'PG');
+      const esaiItems = questions.filter(q => q.type !== 'PG');
+
+      let html = '';
+
+      if (pgItems.length > 0) {
+        html += `<div><p class="font-bold mb-2">A. &nbsp;&nbsp; Soal Pilihan Ganda</p><div class="space-y-3 pl-5">`;
+        pgItems.forEach(q => {
+          const isRtl = Boolean(q.isArabic);
+          const opts = q.options || {};
+          const optGridClass = pgCols === '2' ? 'grid grid-cols-2 gap-x-6 gap-y-1' : 'space-y-1';
+          html += `
+            <div class="break-inside-avoid">
+              <div class="flex items-start gap-2 ${isRtl ? 'flex-row-reverse text-right arabic-text' : ''}">
+                <span class="font-semibold shrink-0">${q.number}.</span>
+                <div class="flex-1 space-y-1.5">
+                  ${q.imageDataUrl ? `<img src="${q.imageDataUrl}" alt="Gambar Soal" class="max-h-44 object-contain my-1" />` : ''}
+                  <div class="whitespace-pre-wrap">${escapeHtml(q.questionText || '')}</div>
+                  <div class="${optGridClass} pt-0.5 ${isRtl ? 'text-right' : 'pl-1'}">
+                    ${['A', 'B', 'C', 'D', 'E'].map(letter => `
+                      <div class="flex items-start gap-1.5 ${isRtl ? 'flex-row-reverse' : ''}">
+                        <span class="font-semibold">${letter}.</span>
+                        <span class="whitespace-pre-wrap">${escapeHtml(opts[letter] || '')}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      if (esaiItems.length > 0) {
+        html += `<div class="pt-2"><p class="font-bold mb-2">B. &nbsp;&nbsp; Soal Uraian</p><div class="space-y-4 pl-5">`;
+        esaiItems.forEach(q => {
+          const isRtl = Boolean(q.isArabic);
+          const linesCount = q.answerLines !== undefined ? Number(q.answerLines) : 4;
+          let linesHtml = '';
+          if (showLines && linesCount > 0) {
+            linesHtml = `<div class="space-y-5 pt-3">` + Array.from({ length: linesCount }).map(() => `<div class="border-b border-dotted border-black h-3"></div>`).join('') + `</div>`;
+          }
+          html += `
+            <div class="break-inside-avoid">
+              <div class="flex items-start gap-2 ${isRtl ? 'flex-row-reverse text-right arabic-text' : ''}">
+                <span class="font-semibold shrink-0">${q.number}.</span>
+                <div class="flex-1">
+                  ${q.imageDataUrl ? `<img src="${q.imageDataUrl}" alt="Gambar Soal" class="max-h-44 object-contain my-1" />` : ''}
+                  <div class="whitespace-pre-wrap">${escapeHtml(q.questionText || '')}</div>
+                  ${linesHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        html += `</div></div>`;
+      }
+
+      if (!html) {
+        html = `<p class="italic text-slate-600 pl-5">Belum ada butir soal yang ditambahkan pada paket bank soal aktif.</p>`;
+      }
+
+      bodyContainer.innerHTML = html;
+
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(bodyContainer, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
     }
 
     function renderScanQueue() {
