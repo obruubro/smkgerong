@@ -1,0 +1,730 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Penjaminan Mutu & Telaah Laporan Akademik — SMK Negeri Kasomalang</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- JSZip untuk inspeksi struktur XML dalam file .docx -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- Mammoth.js untuk ekstraksi teks bersih dari .docx -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <!-- docx.js untuk generate ulang file .docx yang sudah sesuai standar -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+  <!-- Marked.js untuk render hasil markdown dari Gemini -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .prose h3 { font-weight: 700; color: #1e3a8a; margin-top: 1.1rem; margin-bottom: 0.45rem; font-size: 1rem; }
+    .prose ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 0.75rem; }
+    .prose li { margin-bottom: 0.25rem; }
+    .prose p { margin-bottom: 0.65rem; line-height: 1.65; }
+    .prose strong { color: #0f172a; }
+    /* Pratinjau kertas A4 visual */
+    .a4-paper-preview {
+      font-family: 'Times New Roman', Times, serif;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Notifikasi Toast -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 transition-all duration-300 flex items-center gap-2.5">
+    <span id="toastIcon">ℹ️</span>
+    <span id="toastMessage">Pesan notifikasi</span>
+  </div>
+
+  <!-- Header Institusional Resmi -->
+  <header class="bg-indigo-950 text-white shadow-md border-b border-indigo-800">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-indigo-700 text-xs font-bold tracking-wider px-2.5 py-0.5 rounded-md border border-indigo-500 uppercase">PEMERINTAH DAERAH PROVINSI JAWA BARAT • SMK NEGERI KASOMALANG</span>
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold mt-1.5 tracking-tight">Sistem Verifikasi Tata Naskah & Telaah Laporan Akhir Siswa</h1>
+        <p class="text-indigo-200 text-xs mt-0.5">Layanan Pemeriksaan Standar Format Penulisan dan Kaedah Kebahasaan Berbasis Kecerdasan Buatan (Gemini AI)</p>
+      </div>
+
+      <!-- Tombol Simulasi Dokumen Uji -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="loadSampleReport()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3.5 py-2.5 rounded-lg shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Muat Naskah Uji (Simulasi)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Kontainer Utama -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- Kolom Kiri: Pedoman Tata Naskah & Unggah Berkas -->
+    <div class="lg:col-span-4 space-y-5">
+      
+      <!-- Kartu Pedoman Baku -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h2 class="font-bold text-indigo-950 text-xs uppercase tracking-wider mb-3 flex items-center gap-2">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Pedoman Baku Tata Naskah Laporan
+        </h2>
+        <ul class="text-xs sm:text-sm space-y-2 text-slate-600">
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Ukuran Kertas:</span>
+            <strong class="text-slate-900">A4 (21,0 × 29,7 cm)</strong>
+          </li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Batas Pias (Margin):</span>
+            <strong class="text-slate-900">Atas 3, Kiri 3, Bawah 2, Kanan 2 cm</strong>
+          </li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Jenis Aksara (Font):</span>
+            <strong class="text-slate-900">Times New Roman</strong>
+          </li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Ukuran Judul Sampul:</span>
+            <strong class="text-slate-900">14 pt (Tebal, Rata Tengah)</strong>
+          </li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Ukuran Teks Isi:</span>
+            <strong class="text-slate-900">12 pt (Reguler)</strong>
+          </li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Spasi Antarbaris:</span>
+            <strong class="text-slate-800">1,5 Spasi</strong>
+          </li>
+          <li class="flex justify-between border-b border-slate-100 pb-1.5">
+            <span>Perataan Paragraf:</span>
+            <strong class="text-slate-900">Center (Sampul) & Justify (Isi)</strong>
+          </li>
+          <li class="pt-1.5 bg-slate-50 p-2.5 rounded-lg border border-slate-100">
+            <span class="block text-slate-500 text-[11px] uppercase tracking-wider font-semibold mb-0.5">Pejabat Pengesahan Utama:</span>
+            <span class="block text-slate-700 text-xs">Kepala SMK Negeri Kasomalang</span>
+            <strong class="block text-slate-900 underline mt-0.5">Agus Wahyu, S.Pd., M.Pd.</strong>
+            <span class="block text-slate-700 text-xs font-medium">NIP 19840827 201001 1 008</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Kartu Input Berkas Dokumen -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <h2 class="font-bold text-indigo-950 text-xs uppercase tracking-wider mb-3">I. Unggah Berkas Naskah Laporan (.docx)</h2>
+        <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-indigo-300 rounded-xl cursor-pointer bg-indigo-50/40 hover:bg-indigo-50 transition">
+          <div class="flex flex-col items-center justify-center pt-4 pb-5 text-center px-4">
+            <svg class="w-7 h-7 mb-1.5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <p class="text-xs sm:text-sm text-slate-700 font-semibold" id="fileNameDisplay">Pilih Berkas Microsoft Word (.docx)</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Pemeriksaan otomatis struktur margin, kertas, dan tipografi</p>
+          </div>
+          <input id="docxInput" type="file" accept=".docx" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+
+        <div class="mt-3">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Salinan Teks Naskah (Pratinjau / Sunting Manual):</label>
+          <textarea id="rawTextEditor" rows="5" placeholder="Isi naskah dari berkas .docx akan ditampilkan di sini secara otomatis, atau tempelkan teks naskah secara langsung..."
+                    oninput="handleManualTextInput()"
+                    class="w-full border border-slate-300 rounded-xl p-2.5 text-xs text-slate-700 focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+
+        <div class="mt-3">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Dokumen Akademik:</label>
+          <select id="reportType" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-indigo-500 bg-white">
+            <option value="Laporan Praktik Kerja Lapangan (PKL)">Laporan Praktik Kerja Lapangan (PKL)</option>
+            <option value="Laporan Uji Kompetensi Keahlian (UKK)">Laporan Uji Kompetensi Keahlian (UKK)</option>
+            <option value="Laporan Proyek / Unit Produksi">Laporan Kegiatan / Proyek Unit Produksi</option>
+            <option value="Karya Tulis Ilmiah Siswa">Karya Tulis Ilmiah / Makalah Siswa</option>
+          </select>
+        </div>
+
+        <button id="analyzeBtn" onclick="runFullReview()" disabled
+                class="w-full mt-4 bg-indigo-800 hover:bg-indigo-900 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-4 rounded-xl shadow transition flex items-center justify-center gap-2 text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>Laksanakan Verifikasi & Telaah Naskah</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Kolom Kanan: Hasil Verifikasi Teknis, Telaah Kebahasaan & Pratinjau -->
+    <div class="lg:col-span-8 space-y-5">
+
+      <!-- Kartu Verifikasi Tata Letak -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-bold text-indigo-950 text-xs uppercase tracking-wider">II. Hasil Verifikasi Teknis Tata Naskah (.docx XML Inspector)</h2>
+          <span id="layoutBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Menunggu Berkas Naskah</span>
+        </div>
+        <div id="layoutAuditResult" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs text-slate-500">
+          <p class="col-span-full italic">Silakan unggah berkas .docx atau gunakan fitur Naskah Uji untuk memverifikasi kepatuhan batas pias (3, 3, 2, 2 cm), ukuran kertas A4, jenis huruf Times New Roman (14 pt & 12 pt), spasi 1,5, serta perataan paragraf.</p>
+        </div>
+      </div>
+
+      <!-- Kartu Tab Telaah AI & Pratinjau Cetak -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-4">
+          <div class="flex items-center gap-2">
+            <button id="tabAiBtn" onclick="switchTab('ai')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-950 transition">
+              III. Hasil Telaah Kebahasaan & Rekomendasi Perbaikan
+            </button>
+            <button id="tabPreviewBtn" onclick="switchTab('preview')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition">
+              Pratinjau Tata Letak Kertas A4
+            </button>
+          </div>
+
+          <button id="downloadFixedBtn" onclick="exportFormattedDocx()" disabled
+                  class="bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Unduh Naskah Terstandar & Lembar Revisi (.docx)
+          </button>
+        </div>
+
+        <!-- Panel 1: Hasil Analisis Gemini -->
+        <div id="panelAi">
+          <div id="loadingIndicator" class="hidden py-12 text-center">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-700 border-t-transparent"></div>
+            <p class="text-sm text-indigo-950 font-semibold mt-3">Sistem sedang menelaah kesesuaian ejaan (EYD V), struktur kalimat efektif, dan pedoman tata naskah SMK Negeri Kasomalang...</p>
+          </div>
+
+          <div id="geminiOutput" class="prose max-w-none text-sm text-slate-700 bg-slate-50 rounded-xl p-4 border border-slate-200 min-h-[280px]">
+            <p class="text-slate-400 italic">Hasil evaluasi substansi, daftar perbaikan ejaan (EYD V), penyempurnaan kalimat efektif, dan catatan pembimbing akan ditampilkan pada panel ini setelah proses verifikasi dijalankan.</p>
+          </div>
+        </div>
+
+        <!-- Panel 2: Pratinjau Visual Kertas A4 -->
+        <div id="panelPreview" class="hidden">
+          <div class="bg-slate-200 p-4 sm:p-6 rounded-xl overflow-x-auto">
+            <div class="bg-white shadow-md mx-auto max-w-[680px] border border-slate-300 a4-paper-preview text-black"
+                 style="padding: 36px 24px 24px 36px;">
+              <div class="text-[10px] font-sans text-slate-400 border-b border-dashed border-slate-200 pb-1 mb-4 flex justify-between">
+                <span>Pratinjau Standar Kertas A4 • Pias Atas 3 cm, Kiri 3 cm, Bawah 2 cm, Kanan 2 cm</span>
+                <span>Aksara: Times New Roman • Spasi: 1,5</span>
+              </div>
+              <div id="a4VisualContent">
+                <p class="text-center font-bold text-[14pt] uppercase">BELUM ADA NASKAH YANG DIMUAT</p>
+                <p class="text-justify text-[12pt] mt-4 indent-8">Silakan unggah berkas dokumen (.docx) atau pilih tombol Naskah Uji untuk meninjau hasil pemformatan otomatis sesuai ketentuan SMK Negeri Kasomalang.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    let extractedRawText = "";
+    let uploadedFileName = "Naskah_Laporan_SMKN_Kasomalang";
+    let aiReviewMarkdown = "";
+
+    function showToast(message, icon = "ℹ️") {
+      const toast = document.getElementById("toastNotification");
+      document.getElementById("toastMessage").textContent = message;
+      document.getElementById("toastIcon").textContent = icon;
+      toast.classList.remove("hidden");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3500);
+    }
+
+    function switchTab(tab) {
+      const panelAi = document.getElementById("panelAi");
+      const panelPreview = document.getElementById("panelPreview");
+      const tabAiBtn = document.getElementById("tabAiBtn");
+      const tabPreviewBtn = document.getElementById("tabPreviewBtn");
+
+      if (tab === "ai") {
+        panelAi.classList.remove("hidden");
+        panelPreview.classList.add("hidden");
+        tabAiBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-950 transition";
+        tabPreviewBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+      } else {
+        panelAi.classList.add("hidden");
+        panelPreview.classList.remove("hidden");
+        tabPreviewBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-100 text-indigo-950 transition";
+        tabAiBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition";
+        renderA4VisualPreview();
+      }
+    }
+
+    function loadSampleReport() {
+      const sampleText = `LAPORAN PRAKTIK KERJA LAPANGAN (PKL)
+PENGEMBANGAN SISTEM INFORMASI PERPUSTAKAAN BERBASIS WEB
+DI PT TEKNOLOGI NUSANTARA SUBANG
+DISUSUN OLEH: AHMAD FAUZI (XII RPL 1)
+SMK NEGERI KASOMALANG
+
+BAB I PENDAHULUAN
+1.1 Latar Belakang
+Praktik Kerja Lapangan (PKL) merupakan salah satu kegiatan wajib yang harus diikuti oleh saya selaku siswa SMK Negeri Kasomalang. Kegiatan ini bertujuan buat melatih kemampuan siswa agar siap terjun ke dunia industri yang sebenernya.
+Selama melaksanakan PKL di bagian IT Support dan Web Development, saya menemukan bahwa proses pencatatan peminjaman buku masih di lakukan secara manual menggunakan buku besar sehingga sering terjadi kesalahan pencatatan dan kehilangan data. Oleh karena itu, penulis membuat aplikasi web sederhana untuk mempermudah petugas dalam mengelola data anggota dan transaksi peminjaman.`;
+
+      extractedRawText = sampleText;
+      uploadedFileName = "Laporan_PKL_Ahmad_Fauzi";
+      document.getElementById("fileNameDisplay").textContent = "Naskah_Uji_Laporan_PKL.docx (Simulasi)";
+      document.getElementById("rawTextEditor").value = sampleText;
+
+      renderMockLayoutAudit();
+      renderA4VisualPreview();
+
+      document.getElementById("analyzeBtn").disabled = false;
+      document.getElementById("downloadFixedBtn").disabled = false;
+      showToast("Naskah uji berhasil dimuat. Silakan tekan 'Laksanakan Verifikasi & Telaah Naskah'.", "✅");
+    }
+
+    function handleManualTextInput() {
+      extractedRawText = document.getElementById("rawTextEditor").value.trim();
+      const hasText = extractedRawText.length > 0;
+      document.getElementById("analyzeBtn").disabled = !hasText;
+      document.getElementById("downloadFixedBtn").disabled = !hasText;
+      if (hasText) renderA4VisualPreview();
+    }
+
+    function twipsToCm(twips) {
+      if (!twips) return null;
+      return (parseInt(twips, 10) / 566.929).toFixed(2);
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      uploadedFileName = file.name.replace(/\.docx$/i, "");
+      document.getElementById("fileNameDisplay").textContent = file.name;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const textResult = await mammoth.extractRawText({ arrayBuffer });
+        extractedRawText = textResult.value.trim();
+        document.getElementById("rawTextEditor").value = extractedRawText;
+
+        await inspectDocxRules(arrayBuffer);
+        renderA4VisualPreview();
+
+        document.getElementById("analyzeBtn").disabled = false;
+        document.getElementById("downloadFixedBtn").disabled = false;
+        showToast("Berkas naskah .docx berhasil diunggah dan diverifikasi.", "📄");
+      } catch (err) {
+        showToast("Berkas tidak dapat diproses. Pastikan format dokumen adalah Microsoft Word (.docx).", "⚠️");
+      }
+    }
+
+    function renderMockLayoutAudit() {
+      const checks = [
+        { label: "Ukuran Kertas (A4)", status: true, detail: "Terdeteksi: 21,00 × 29,70 cm (Sesuai Standar A4)" },
+        { label: "Batas Pias (3, 3, 2, 2 cm)", status: false, detail: "Atas 2,54; Kiri 2,54; Bawah 2,54; Kanan 2,54 cm (Bawaan aplikasi)" },
+        { label: "Aksara Times New Roman", status: false, detail: "Terdeteksi aksara tidak seragam: Calibri & Arial" },
+        { label: "Ukuran Huruf (14 pt & 12 pt)", status: false, detail: "Terdeteksi: 11 pt (Belum 14 pt sampul & 12 pt isi)" },
+        { label: "Spasi Baris 1,5", status: false, detail: "Terdeteksi spasi 1,15 (Ketentuan baku: 1,5)" },
+        { label: "Perataan (Center & Justify)", status: false, detail: "Paragraf isi masih menggunakan rata kiri (Align Left)" }
+      ];
+      displayAuditCards(checks);
+    }
+
+    async function inspectDocxRules(arrayBuffer) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const docXmlStr = await zip.file("word/document.xml")?.async("string");
+      const stylesXmlStr = await zip.file("word/styles.xml")?.async("string");
+
+      const parser = new DOMParser();
+      const docXml = parser.parseFromString(docXmlStr || "", "application/xml");
+      const stylesXml = parser.parseFromString(stylesXmlStr || "", "application/xml");
+
+      const pgSz = docXml.getElementsByTagName("w:pgSz")[0];
+      const pgMar = docXml.getElementsByTagName("w:pgMar")[0];
+
+      const widthCm = pgSz ? twipsToCm(pgSz.getAttribute("w:w")) : "?";
+      const heightCm = pgSz ? twipsToCm(pgSz.getAttribute("w:h")) : "?";
+      const isA4 = Math.abs(widthCm - 21.0) <= 0.3 && Math.abs(heightCm - 29.7) <= 0.3;
+
+      const topCm = pgMar ? twipsToCm(pgMar.getAttribute("w:top")) : "?";
+      const leftCm = pgMar ? twipsToCm(pgMar.getAttribute("w:left")) : "?";
+      const bottomCm = pgMar ? twipsToCm(pgMar.getAttribute("w:bottom")) : "?";
+      const rightCm = pgMar ? twipsToCm(pgMar.getAttribute("w:right")) : "?";
+
+      const isMarginOk =
+        Math.abs(topCm - 3.0) <= 0.15 &&
+        Math.abs(leftCm - 3.0) <= 0.15 &&
+        Math.abs(bottomCm - 2.0) <= 0.15 &&
+        Math.abs(rightCm - 2.0) <= 0.15;
+
+      const rFonts = Array.from(docXml.getElementsByTagName("w:rFonts"));
+      const styleFonts = Array.from(stylesXml.getElementsByTagName("w:rFonts"));
+      const allFonts = [...rFonts, ...styleFonts].map(el => el.getAttribute("w:ascii") || el.getAttribute("w:hAnsi")).filter(Boolean);
+      const hasTNR = allFonts.some(f => f.toLowerCase().includes("times new roman"));
+      const nonTNR = [...new Set(allFonts.filter(f => !f.toLowerCase().includes("times new roman") && !f.toLowerCase().includes("symbol")))];
+
+      const szNodes = Array.from(docXml.getElementsByTagName("w:sz"));
+      const sizesPt = [...new Set(szNodes.map(el => parseInt(el.getAttribute("w:val"), 10) / 2))];
+      const has12pt = sizesPt.includes(12);
+      const has14pt = sizesPt.includes(14);
+
+      const spacingNodes = Array.from(docXml.getElementsByTagName("w:spacing"));
+      const lineSpacings = spacingNodes.map(el => el.getAttribute("w:line")).filter(Boolean);
+      const has15Spacing = lineSpacings.includes("360");
+
+      const jcNodes = Array.from(docXml.getElementsByTagName("w:jc"));
+      const alignments = [...new Set(jcNodes.map(el => el.getAttribute("w:val")))];
+      const hasCenter = alignments.includes("center");
+      const hasJustify = alignments.includes("both");
+
+      const checks = [
+        {
+          label: "Ukuran Kertas (A4)",
+          status: isA4,
+          detail: `Terdeteksi: ${widthCm} × ${heightCm} cm`
+        },
+        {
+          label: "Batas Pias (3, 3, 2, 2 cm)",
+          status: isMarginOk,
+          detail: `Atas ${topCm}; Kiri ${leftCm}; Bawah ${bottomCm}; Kanan ${rightCm} cm`
+        },
+        {
+          label: "Aksara Times New Roman",
+          status: hasTNR && nonTNR.length === 0,
+          detail: hasTNR ? (nonTNR.length ? `Terdapat aksara lain: ${nonTNR.join(", ")}` : "Konsisten Times New Roman") : "Times New Roman tidak ditemukan"
+        },
+        {
+          label: "Ukuran Huruf (14 pt & 12 pt)",
+          status: has12pt && has14pt,
+          detail: `Terdeteksi: ${sizesPt.length ? sizesPt.join(" pt, ") + " pt" : "Gaya bawaan"}`
+        },
+        {
+          label: "Spasi Baris 1,5",
+          status: has15Spacing,
+          detail: has15Spacing ? "Spasi 1,5 (360 twips) aktif" : "Belum diatur ke 1,5 spasi"
+        },
+        {
+          label: "Perataan (Center & Justify)",
+          status: hasCenter && hasJustify,
+          detail: `Terdeteksi: ${alignments.map(a => a === "both" ? "justify" : a).join(", ") || "left"}`
+        }
+      ];
+
+      displayAuditCards(checks);
+    }
+
+    function displayAuditCards(checks) {
+      const passedCount = checks.filter(c => c.status).length;
+      const badge = document.getElementById("layoutBadge");
+      badge.textContent = `${passedCount}/${checks.length} Kriteria Terpenuhi`;
+      badge.className = passedCount === checks.length
+        ? "text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold"
+        : "text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold";
+
+      const container = document.getElementById("layoutAuditResult");
+      container.innerHTML = checks.map(c => `
+        <div class="p-3 rounded-xl border ${c.status ? 'border-emerald-200 bg-emerald-50/70' : 'border-rose-200 bg-rose-50/70'}">
+          <div class="flex items-center justify-between font-bold ${c.status ? 'text-emerald-900' : 'text-rose-900'}">
+            <span>${c.label}</span>
+            <span>${c.status ? '✅' : '⚠️'}</span>
+          </div>
+          <p class="text-[11px] mt-1 leading-snug ${c.status ? 'text-emerald-700' : 'text-rose-700'}">${c.detail}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderA4VisualPreview() {
+      if (!extractedRawText) return;
+      const lines = extractedRawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const container = document.getElementById("a4VisualContent");
+
+      container.innerHTML = lines.map((line, idx) => {
+        const isCoverTitle = idx < 5 && line.length < 120;
+        const isHeadingBab = /^(BAB\s+[IVX0-9]+|KATA PENGANTAR|DAFTAR ISI|LEMBAR PENGESAHAN)/i.test(line);
+
+        if (isCoverTitle) {
+          return `<p class="text-center font-bold text-[14pt] uppercase mb-2">${escapeHtml(line)}</p>`;
+        }
+        if (isHeadingBab) {
+          return `<p class="text-center font-bold text-[12pt] uppercase mt-6 mb-3">${escapeHtml(line)}</p>`;
+        }
+        return `<p class="text-justify text-[12pt] mb-3 indent-8">${escapeHtml(line)}</p>`;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function fetchGeminiWithRetry(url, payload, maxRetries = 4) {
+      let delay = 1000;
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            return await response.json();
+          }
+          if (response.status === 429 || response.status >= 500) {
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+            continue;
+          }
+          const errData = await response.json();
+          throw new Error(errData.error?.message || `HTTP Error ${response.status}`);
+        } catch (err) {
+          if (attempt === maxRetries - 1) throw err;
+          await new Promise(res => setTimeout(res, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function runFullReview() {
+      if (!extractedRawText) {
+        showToast("Silakan unggah berkas laporan (.docx) atau muat naskah uji terlebih dahulu.", "⚠️");
+        return;
+      }
+
+      switchTab("ai");
+      const reportType = document.getElementById("reportType").value;
+      const loadingEl = document.getElementById("loadingIndicator");
+      const outputEl = document.getElementById("geminiOutput");
+
+      loadingEl.classList.remove("hidden");
+      outputEl.classList.add("hidden");
+
+      const systemInstruction = `Anda adalah Guru Pembimbing dan Tim Penjaminan Mutu Akademik di SMK Negeri Kasomalang.
+Tugas Anda adalah menelaah naskah laporan siswa secara objektif, santun, dan akademis berdasarkan Pedoman Tata Naskah SMK Negeri Kasomalang:
+- Ukuran kertas A4 dengan batas pias (margin): Atas 3 cm, Kiri 3 cm, Bawah 2 cm, Kanan 2 cm.
+- Aksara: Times New Roman (Judul Sampul ukuran 14 pt rata tengah/center, Teks Isi ukuran 12 pt rata kiri-kanan/justify, Spasi antarbaris 1,5).
+- Kaedah Kebahasaan: Bahasa Indonesia baku sesuai Ejaan Bahasa Indonesia yang Disempurnakan Edisi Kelima (EYD V), menghindari penggunaan pronomina persona pertama ("saya/aku" diubah menjadi "penulis" atau konstruksi kalimat pasif), serta bebas dari kesalahan ketik dan kata tidak baku.
+- Validasi Lembar Pengesahan (apabila tercantum dalam naskah): Nama Kepala SMK Negeri Kasomalang yang sah adalah "Agus Wahyu, S.Pd., M.Pd." dengan "NIP 19840827 201001 1 008". Berikan catatan perbaikan apabila penulisan nama, gelar akademik, atau NIP Kepala Sekolah tidak sesuai.`;
+
+      const userQuery = `Laksanakan telaah menyeluruh dan berikan catatan perbaikan terstruktur untuk "${reportType}" berikut dalam format Markdown resmi:
+
+### 1. Ringkasan Evaluasi Mutu Naskah & Nilai Kelayakan (0–100)
+Sajikan penilaian objektif mengenai kelengkapan alur, sistematika penyajian, dan ketepatan ragam bahasa ilmiah.
+
+### 2. Inventarisasi Kesalahan Ejaan (EYD V) & Kosakata Tidak Baku
+Cantumkan kata atau frasa yang keliru beserta bentuk perbaikannya sesuai kaidah bahasa Indonesia baku.
+
+### 3. Penyempurnaan Struktur Kalimat Tidak Efektif (Naskah Awal vs Usulan Perbaikan)
+Sajikan contoh kalimat dari naskah siswa yang kurang efektif atau bersifat nonformal beserta rumusan kalimat revisinya yang baku.
+
+### 4. Rekomendasi Teknis Sebelum Pengesahan & Penjilidan
+Sajikan instruksi tindak lanjut terkait standar tata letak SMK Negeri Kasomalang (Kertas A4, Margin 3-3-2-2 cm, Times New Roman 14 pt Sampul / 12 pt Isi, Spasi 1,5, Justify) serta kelengkapan lembar pengesahan.
+
+Teks Naskah Laporan Siswa:
+"""
+${extractedRawText.slice(0, 15000)}
+"""`;
+
+      const apiKey = ""; 
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(apiUrl, payload);
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!text) {
+          throw new Error("Respons dari layanan AI tidak tersedia.");
+        }
+
+        aiReviewMarkdown = text;
+        outputEl.innerHTML = marked.parse(aiReviewMarkdown);
+        showToast("Verifikasi dan telaah naskah telah selesai dilaksanakan.", "🎉");
+      } catch (err) {
+        outputEl.innerHTML = `<div class="p-3 bg-rose-100 text-rose-800 rounded-xl border border-rose-300"><strong>Kendala Pemrosesan:</strong> ${err.message}</div>`;
+      } finally {
+        loadingEl.classList.add("hidden");
+        outputEl.classList.remove("hidden");
+      }
+    }
+
+    async function exportFormattedDocx() {
+      if (!extractedRawText) return;
+
+      const { Document, Packer, Paragraph, TextRun, AlignmentType, convertMillimetersToTwip } = window.docx;
+      const lines = extractedRawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      const docParagraphs = lines.map((line, idx) => {
+        const isCoverTitle = idx < 5 && line.length < 120;
+        const isHeadingBab = /^(BAB\s+[IVX0-9]+|KATA PENGANTAR|DAFTAR ISI|LEMBAR PENGESAHAN)/i.test(line);
+
+        if (isCoverTitle) {
+          return new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: line.toUpperCase(),
+                font: "Times New Roman",
+                size: 28,
+                bold: true
+              })
+            ]
+          });
+        }
+
+        if (isHeadingBab) {
+          return new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, before: 240, after: 120 },
+            children: [
+              new TextRun({
+                text: line.toUpperCase(),
+                font: "Times New Roman",
+                size: 24,
+                bold: true
+              })
+            ]
+          });
+        }
+
+        return new Paragraph({
+          alignment: AlignmentType.JUSTIFIED,
+          spacing: { line: 360, after: 120 },
+          indent: { firstLine: convertMillimetersToTwip(12.7) },
+          children: [
+            new TextRun({
+              text: line,
+              font: "Times New Roman",
+              size: 24
+            })
+          ]
+        });
+      });
+
+      if (aiReviewMarkdown) {
+        docParagraphs.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            pageBreakBefore: true,
+            spacing: { line: 360, after: 200 },
+            children: [
+              new TextRun({
+                text: "LEMBAR CATATAN TELAAH & PERBAIKAN LAPORAN AKHIR",
+                font: "Times New Roman",
+                size: 28,
+                bold: true
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, after: 240 },
+            children: [
+              new TextRun({
+                text: "SMK NEGERI KASOMALANG",
+                font: "Times New Roman",
+                size: 24,
+                bold: true
+              })
+            ]
+          })
+        );
+
+        const cleanNotes = aiReviewMarkdown.replace(/[#*`]/g, "").split(/\r?\n/).filter(Boolean);
+        cleanNotes.forEach(noteLine => {
+          docParagraphs.push(
+            new Paragraph({
+              alignment: AlignmentType.JUSTIFIED,
+              spacing: { line: 360, after: 80 },
+              children: [
+                new TextRun({
+                  text: noteLine,
+                  font: "Times New Roman",
+                  size: 24
+                })
+              ]
+            })
+          );
+        });
+
+        // Blok Pengesahan Resmi Kepala SMK Negeri Kasomalang
+        docParagraphs.push(
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, before: 360, after: 60 },
+            children: [
+              new TextRun({
+                text: "Mengetahui dan Mengesahkan,",
+                font: "Times New Roman",
+                size: 24
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, after: 720 },
+            children: [
+              new TextRun({
+                text: "Kepala SMK Negeri Kasomalang",
+                font: "Times New Roman",
+                size: 24
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, after: 60 },
+            children: [
+              new TextRun({
+                text: "Agus Wahyu, S.Pd., M.Pd.",
+                font: "Times New Roman",
+                size: 24,
+                bold: true,
+                underline: {}
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { line: 360, after: 120 },
+            children: [
+              new TextRun({
+                text: "NIP 19840827 201001 1 008",
+                font: "Times New Roman",
+                size: 24
+              })
+            ]
+          })
+        );
+      }
+
+      const doc = new Document({
+        sections: [{
+          properties: {
+            page: {
+              size: {
+                width: convertMillimetersToTwip(210),
+                height: convertMillimetersToTwip(297)
+              },
+              margin: {
+                top: convertMillimetersToTwip(30),
+                left: convertMillimetersToTwip(30),
+                bottom: convertMillimetersToTwip(20),
+                right: convertMillimetersToTwip(20)
+              }
+            }
+          },
+          children: docParagraphs
+        }]
+      });
+
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${uploadedFileName}_TERSTANDAR_SMKN_KASOMALANG.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Berkas naskah terstandar (.docx) berhasil diunduh.", "📥");
+    }
+  </script>
+</body>
+</html>
+```
