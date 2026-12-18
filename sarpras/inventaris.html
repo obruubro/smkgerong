@@ -1,514 +1,1695 @@
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pengelolaan Inventaris Sarpras</title>
+  <title>SMKN Kasomalang — Sistem Sarpras Terpadu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root {
-      --primary: #1e3a8a;
-      --primary-hover: #1e40af;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --warn: #b45309;
-      --warn-bg: #fffbeb;
-      --ok: #15803d;
-      --ok-bg: #f0fdf4;
+    html { scroll-behavior: smooth; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .container { max-width: 1140px; margin: 0 auto; }
-
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.45); border-radius: 999px; }
+    .sidebar-item-active {
+      background-color: rgb(24 24 27);
+      color: rgb(255 255 255);
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.12);
     }
-    .header h1 { font-size: 1.35rem; margin: 0; color: var(--primary); }
-    .header p { margin: 2px 0 0; font-size: 0.875rem; color: var(--muted); }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .badge-notif {
-      background: var(--danger); color: #fff; font-size: 0.8rem;
-      padding: 6px 12px; border-radius: 999px; font-weight: 600;
+    .dark .sidebar-item-active {
+      background-color: rgb(244 244 245);
+      color: rgb(24 24 27);
     }
-
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px; margin-bottom: 18px;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
-    }
-    .card h2 { font-size: 1rem; margin: 0 0 12px; }
-    .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .stat-value { font-size: 1.5rem; font-weight: 700; }
-
-    .notif-item {
-      padding: 10px 12px; border-radius: 8px; margin-bottom: 8px;
-      font-size: 0.875rem; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-    .notif-item:last-child { margin-bottom: 0; }
-    .notif-late { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-    .notif-due { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
-
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px; margin-bottom: 12px;
-    }
-    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; font-weight: 600; }
-    input, select {
-      padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.875rem; background: #fff; color: var(--text);
-    }
-
-    .btn {
-      background: var(--primary); color: #fff; border: none; border-radius: 8px;
-      padding: 9px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 6px; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-    .btn-danger { background: #fff; color: var(--danger); border: 1px solid #fca5a5; }
-    .btn-muted { background: #f1f5f9; color: #334155; border: 1px solid var(--border); }
-
-    .toolbar {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
-    }
-    .toolbar-left { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { background: #f1f5f9; font-size: 0.8rem; color: #334155; }
-    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.75rem; font-weight: 600;
-    }
-    .pill-ok { background: var(--ok-bg); color: var(--ok); }
-    .pill-due { background: var(--warn-bg); color: var(--warn); }
-    .pill-late { background: var(--danger-bg); color: var(--danger); }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="header">
-      <div>
-        <h1>Pengelolaan Inventaris Sarpras</h1>
-        <p>Pemantauan peminjaman barang, penanggung jawab, lokasi, dan notifikasi pengembalian</p>
-      </div>
-      <div class="header-actions">
-        <span class="badge-notif" id="notifCounter">0 Perlu Tindak Lanjut</span>
-        <button type="button" class="btn btn-sm btn-outline" id="btnEnableNotif">Aktifkan Notifikasi</button>
-        <button type="button" class="btn btn-sm btn-muted" id="btnExport">Export JSON</button>
-        <button type="button" class="btn btn-sm btn-muted" id="btnImportTrigger">Import JSON</button>
-        <input type="file" id="importFile" accept="application/json" style="display:none;" />
-      </div>
-    </div>
+<body class="bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-zinc-950/60 backdrop-blur-xs hidden lg:hidden"></div>
 
-    <div class="stats">
-      <div class="card" style="margin-bottom:0;">
-        <div class="stat-label">Total Data</div>
-        <div class="stat-value" id="statTotal">0</div>
-      </div>
-      <div class="card" style="margin-bottom:0;">
-        <div class="stat-label">Sedang Dipinjam</div>
-        <div class="stat-value" id="statActive">0</div>
-      </div>
-      <div class="card" style="margin-bottom:0;">
-        <div class="stat-label">Jatuh Tempo / Terlambat</div>
-        <div class="stat-value" id="statAlert" style="color: var(--danger);">0</div>
-      </div>
-      <div class="card" style="margin-bottom:0;">
-        <div class="stat-label">Sudah Kembali</div>
-        <div class="stat-value" id="statDone" style="color: var(--ok);">0</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>Notifikasi Pengembalian</h2>
-      <div id="notifList"></div>
-    </div>
-
-    <div class="card">
-      <h2 id="formTitle">Tambah Data Peminjaman</h2>
-      <form id="loanForm">
-        <input type="hidden" id="editId" />
-        <div class="form-grid">
-          <label class="field">
-            Kode Barang
-            <input type="text" id="kodeBarang" placeholder="SRP-001" required />
-          </label>
-          <label class="field">
-            Nama Barang
-            <input type="text" id="namaBarang" placeholder="Proyektor HDMI" required />
-          </label>
-          <label class="field">
-            Penanggung Jawab Peminjam
-            <input type="text" id="penanggungJawab" placeholder="Budi Santoso" required />
-          </label>
-          <label class="field">
-            Lokasi
-            <input type="text" id="lokasi" list="lokasiSuggestions" placeholder="Lab RPL 1" required />
-            <datalist id="lokasiSuggestions"></datalist>
-          </label>
-          <label class="field">
-            Jumlah
-            <input type="number" id="jumlah" min="1" value="1" required />
-          </label>
-          <label class="field">
-            Batas Kembali
-            <input type="date" id="batasKembali" required />
-          </label>
-          <label class="field">
-            Status
-            <select id="status">
-              <option value="dipinjam">Dipinjam</option>
-              <option value="kembali">Selesai</option>
-              <option value="hilang">Hilang</option>
-            </select>
-          </label>
+  <!-- App Shell -->
+  <div class="flex-1 flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-white dark:bg-zinc-900 border-r border-zinc-200 dark:border-zinc-800 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center border border-zinc-700/60 shrink-0 overflow-hidden">
+            <img
+              src="https://yt3.googleusercontent.com/ytc/AIdro_kgg-SfDNQTT4MoWjXuiwMg31STY4TUWQmAkFdXv9s8kiM=s900-c-k-c0x00ffffff-no-rj"
+              alt="Logo SMKN Kasomalang"
+              class="w-full h-full object-cover"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <i data-lucide="building-2" class="w-5 h-5 hidden"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">SIM Sarpras</p>
+            <h1 class="text-sm font-bold tracking-tight truncate">SMKN Kasomalang</h1>
+          </div>
         </div>
-        <div class="actions">
-          <button type="submit" class="btn" id="btnSubmit">Simpan Data</button>
-          <button type="button" class="btn btn-muted" id="btnCancelEdit" style="display:none;">Batal Edit</button>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer" aria-label="Tutup Sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll px-3 py-4 space-y-5">
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            Inventaris &amp; Sirkulasi
+          </p>
+          <div class="space-y-1">
+            <button id="tabBtn-inventaris" onclick="switchTab('inventaris')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="boxes" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Aset &amp; Barang Bergerak</span>
+            </button>
+            <button id="tabBtn-mutasi" onclick="switchTab('mutasi')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Mutasi &amp; Peminjaman</span>
+            </button>
+          </div>
         </div>
+
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            Prasarana &amp; Utilitas
+          </p>
+          <div class="space-y-1">
+            <button id="tabBtn-ruangan" onclick="switchTab('ruangan')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="door-open" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Ruangan &amp; Bangunan</span>
+            </button>
+            <button id="tabBtn-lahan" onclick="switchTab('lahan')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Lahan &amp; Sertifikat Tanah</span>
+            </button>
+            <button id="tabBtn-listrik" onclick="switchTab('listrik')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Kelistrikan &amp; Utilitas</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            Dokumen &amp; Sistem
+          </p>
+          <div class="space-y-1">
+            <button id="tabBtn-bast" onclick="switchTab('bast')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Arsip Scan BAST</span>
+            </button>
+            <button id="tabBtn-audit" onclick="switchTab('audit')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Audit Log &amp; Rekap Lokasi</span>
+            </button>
+            <button id="tabBtn-sql" onclick="switchTab('sql')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="terminal-square" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Skema SQL &amp; Konfigurasi</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-zinc-500 dark:text-zinc-400">Unit Pengelola</span>
+          <span class="font-semibold text-zinc-700 dark:text-zinc-200">Sarpras</span>
+        </div>
+        <button onclick="copyEmailContact()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 transition cursor-pointer" title="Salin email pengelola">
+          <span class="truncate text-zinc-700 dark:text-zinc-300">nekassarpras@gmail.com</span>
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-white/90 dark:bg-zinc-900/90 backdrop-blur border-b border-zinc-200 dark:border-zinc-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 cursor-pointer" aria-label="Buka Sidebar">
+                <i data-lucide="panel-left" class="w-5 h-5"></i>
+              </button>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="activePageTitle" class="text-base sm:text-lg font-bold tracking-tight">Aset &amp; Barang Bergerak</h2>
+                  <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-200 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 border border-zinc-300/70 dark:border-zinc-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Belum Terhubung
+                  </span>
+                  <span id="sessionUserBadge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700">
+                    <i data-lucide="user-check" class="w-3 h-3"></i>
+                    <span id="sessionUserEmail">nekassarpras@gmail.com</span>
+                  </span>
+                </div>
+                <p id="activePageSubtitle" class="text-xs text-zinc-500 dark:text-zinc-400">
+                  Inventaris perangkat lab, meubelair, dan peralatan sekolah SMKN Kasomalang.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Notifikasi Bell Dropdown -->
+              <div class="relative">
+                <button
+                  type="button"
+                  onclick="toggleNotifPanel()"
+                  class="relative inline-flex items-center justify-center p-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer"
+                  aria-label="Notifikasi"
+                >
+                  <i data-lucide="bell" class="w-4 h-4"></i>
+                  <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+                <div
+                  id="notifPanel"
+                  class="hidden fixed sm:absolute right-4 sm:right-0 top-16 sm:top-12 w-80 max-w-[92vw] bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl z-50 overflow-hidden"
+                >
+                  <div class="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200">Notifikasi Sarpras</h3>
+                    <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer">Tandai dibaca</button>
+                  </div>
+                  <div id="notifList" class="max-h-72 overflow-y-auto custom-scroll divide-y divide-zinc-100 dark:divide-zinc-800"></div>
+                </div>
+              </div>
+              <button onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer">
+                <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+                <span id="themeLabel">Terang</span>
+              </button>
+              <button onclick="openSupabaseModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 transition cursor-pointer">
+                <i data-lucide="database" class="w-3.5 h-3.5"></i> Supabase
+              </button>
+              <button onclick="exportInventarisCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border border-zinc-200 dark:border-zinc-700 transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+              </button>
+              <button id="btnLogout" onclick="handleLogout()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:hover:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition cursor-pointer">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="protectedMain" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 hidden" aria-hidden="true">
+        <!-- KPI Cards -->
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Total Barang</p>
+            <p id="kpiTotalItem" class="text-2xl font-extrabold mt-1">0</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Baik: <span id="kpiUnitBaik">0</span></p>
+          </div>
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Ruangan</p>
+            <p id="kpiTotalRuangan" class="text-2xl font-extrabold mt-1">0</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Lab &amp; Kelas</p>
+          </div>
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Luas Lahan</p>
+            <p id="kpiLuasLahan" class="text-xl font-extrabold mt-1">0 m²</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Persil terdata</p>
+          </div>
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Daya Listrik</p>
+            <p id="kpiDayaListrik" class="text-xl font-extrabold mt-1">0 kVA</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">PLN &amp; Genset</p>
+          </div>
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Nilai Aset</p>
+            <p id="kpiNilaiAset" class="text-lg font-extrabold mt-1 truncate">Rp 0</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Estimasi</p>
+          </div>
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-zinc-200 dark:border-zinc-800">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Arsip BAST</p>
+            <p id="kpiTotalBast" class="text-lg font-extrabold mt-1">0 scan</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">Tersimpan</p>
+          </div>
+        </section>
+
+        <!-- DASHBOARD UPDATE PENGELOLAAN TERKINI -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">Dashboard Update Pengelolaan Terkini</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Ringkasan kondisi aset, peminjaman aktif, dan aktivitas pengelolaan terbaru.</p>
+            </div>
+            <span id="dashboardLastSync" class="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">Memuat...</span>
+          </div>
+          <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2.5">
+              <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Ringkasan Kondisi Aset</p>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-emerald-600 dark:text-emerald-400 font-medium">Baik</span>
+                <span id="dashUnitBaik" class="font-bold">0 unit</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-amber-600 dark:text-amber-400 font-medium">Rusak Ringan</span>
+                <span id="dashUnitRusakRingan" class="font-bold">0 unit</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-rose-600 dark:text-rose-400 font-medium">Rusak Berat</span>
+                <span id="dashUnitRusakBerat" class="font-bold">0 unit</span>
+              </div>
+              <div class="pt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
+                <span class="text-zinc-500">Peminjaman Tercatat</span>
+                <span id="dashTotalPinjam" class="font-bold text-zinc-900 dark:text-zinc-100">0</span>
+              </div>
+            </div>
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Peminjaman &amp; Mutasi Terkini</p>
+                <button type="button" onclick="switchTab('mutasi')" class="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer">Lihat semua</button>
+              </div>
+              <div id="dashRecentMutasi" class="space-y-2 text-xs text-zinc-600 dark:text-zinc-300"></div>
+            </div>
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Aktivitas Sistem Terbaru</p>
+                <button type="button" onclick="switchTab('audit')" class="text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer">Audit log</button>
+              </div>
+              <div id="dashRecentAudit" class="space-y-2 text-xs text-zinc-600 dark:text-zinc-300"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: BARANG INVENTARIS -->
+        <section id="tabContent-inventaris" class="tab-panel fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Inventaris Barang &amp; Perangkat</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Kelola data barang dengan modal tambah/edit.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="filterBarangCari" oninput="renderTabelBarang()" placeholder="Cari kode / nama..." class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-xs outline-none w-44" />
+              <select id="filterBarangKondisi" onchange="renderTabelBarang()" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-xs outline-none">
+                <option value="">Semua Kondisi</option>
+                <option value="Baik">Baik</option>
+                <option value="Rusak Ringan">Rusak Ringan</option>
+                <option value="Rusak Berat">Rusak Berat</option>
+              </select>
+              <button onclick="openBarangModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Barang</th>
+                  <th class="py-3 px-4">Lokasi</th>
+                  <th class="py-3 px-4 text-center">Jumlah</th>
+                  <th class="py-3 px-4">Kondisi</th>
+                  <th class="py-3 px-4 text-right">Nilai</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBarang" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: MUTASI & PEMINJAMAN -->
+        <section id="tabContent-mutasi" class="tab-panel hidden fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Mutasi &amp; Peminjaman</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Sinkronisasi otomatis lokasi barang saat mutasi ruangan.</p>
+            </div>
+            <button onclick="openMutasiModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Catat Mutasi
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Barang</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4">Data Peminjam</th>
+                  <th class="py-3 px-4">Lokasi</th>
+                  <th class="py-3 px-4 text-center">Jumlah</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMutasi" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: RUANGAN & BANGUNAN -->
+        <section id="tabContent-ruangan" class="tab-panel hidden fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Ruangan &amp; Bangunan</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Ruang kelas, laboratorium RPL/TKJ, bengkel, kantor, dan sanitasi.</p>
+            </div>
+            <button onclick="openRuanganModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Ruangan
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Ruangan</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4 text-center">Luas (m²)</th>
+                  <th class="py-3 px-4">Kondisi</th>
+                  <th class="py-3 px-4">Penanggung Jawab</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRuangan" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: LAHAN & TANAH -->
+        <section id="tabContent-lahan" class="tab-panel hidden fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Lahan &amp; Tanah Sekolah</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Sertifikat, batas persil, peruntukan, dan luas lahan SMKN Kasomalang.</p>
+            </div>
+            <button onclick="openLahanModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Lahan
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Persil</th>
+                  <th class="py-3 px-4">No. Sertifikat</th>
+                  <th class="py-3 px-4 text-center">Luas (m²)</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyLahan" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: LISTRIK & UTILITAS -->
+        <section id="tabContent-listrik" class="tab-panel hidden fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Listrik &amp; Utilitas Sekolah</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">ID pelanggan PLN, genset, panel distribusi, air bersih, dan jaringan.</p>
+            </div>
+            <button onclick="openListrikModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Utilitas
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-3 px-4">ID / Meteran</th>
+                  <th class="py-3 px-4">Nama Titik</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4 text-center">Daya (kVA)</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyListrik" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 6: ARSIP SCAN BAST -->
+        <section id="tabContent-bast" class="tab-panel hidden fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Arsip Scan BAST</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Unggah PDF/gambar BAST ke Supabase Storage (<code>bast-scans</code>).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="filterBastCari" oninput="renderTabelBast()" placeholder="Cari nomor / pihak..." class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-xs outline-none w-44" />
+              <button onclick="printBastTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Form
+              </button>
+              <button onclick="openBastModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Upload BAST
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                  <th class="py-3 px-4">No. BAST</th>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Pihak Penerima</th>
+                  <th class="py-3 px-4">File</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBast" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 6B: AUDIT LOG & REKAP LOKASI -->
+        <section id="tabContent-audit" class="tab-panel hidden fade-in space-y-6">
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Rekapitulasi Inventaris per Lokasi (RPC)</h2>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Sumber: <code>fn_rekap_inventaris_lokasi()</code>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportRekapLokasiCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV Rekap
+                </button>
+                <button onclick="refreshAuditAndRekap()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                    <th class="py-3 px-4">Lokasi</th>
+                    <th class="py-3 px-4 text-center">Item</th>
+                    <th class="py-3 px-4 text-center">Total Unit</th>
+                    <th class="py-3 px-4 text-center">Baik</th>
+                    <th class="py-3 px-4 text-center">Rusak Rgn</th>
+                    <th class="py-3 px-4 text-center">Rusak Brt</th>
+                    <th class="py-3 px-4 text-right">Nilai Aset</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRekapLokasi" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Audit Log Perubahan Sarpras</h2>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Jejak INSERT/UPDATE/DELETE dari <code>sarpras_audit_log</code>.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="filterAuditCari" oninput="renderAuditAndRekap()" placeholder="Cari tabel / aksi / email..." class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-xs outline-none w-52" />
+                <button onclick="exportAuditLogCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV Log
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-zinc-50 dark:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 text-xs uppercase border-b border-zinc-200 dark:border-zinc-800">
+                    <th class="py-3 px-4">Waktu</th>
+                    <th class="py-3 px-4">Tabel</th>
+                    <th class="py-3 px-4">Aksi</th>
+                    <th class="py-3 px-4">Operator</th>
+                    <th class="py-3 px-4">Record ID</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyAuditLog" class="divide-y divide-zinc-100 dark:divide-zinc-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: SQL & PENGATURAN -->
+        <section id="tabContent-sql" class="tab-panel hidden fade-in bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">Skema SQL Supabase (Sarpras Lengkap)</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400">Jalankan <code>supabase_setup_smkn_kasomalang.sql</code> di Supabase SQL Editor.</p>
+            </div>
+            <button onclick="copySQLSchema()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin SQL
+            </button>
+          </div>
+          <pre id="sqlSchemaPreview" class="bg-zinc-950 text-zinc-100 text-xs rounded-xl p-4 overflow-x-auto custom-scroll leading-relaxed border border-zinc-800"></pre>
+        </section>
+      </main>
+
+      <!-- Gate Lock Screen (tampil saat belum login) -->
+      <div id="authGateScreen" class="flex-1 flex items-center justify-center p-6">
+        <div class="max-w-md w-full bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-6 text-center space-y-3 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <h2 class="text-base font-bold">Akses Terkunci — Wajib Login</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">
+            Silakan masuk menggunakan akun Supabase Auth (<code>nekassarpras@gmail.com</code>) untuk mengakses data Sarpras SMKN Kasomalang.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2 pt-2">
+            <button type="button" onclick="openLoginGate()" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">
+              Buka Form Login
+            </button>
+            <button type="button" onclick="openSupabaseModal()" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-semibold cursor-pointer">
+              Pengaturan Supabase
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="border-t border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+          <p>SMKN Kasomalang • Sistem Sarpras Terpadu (Supabase Only)</p>
+          <p>Kontak Sarpras: <span class="font-medium text-zinc-700 dark:text-zinc-200">nekassarpras@gmail.com</span></p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-zinc-900 dark:bg-zinc-800 text-white flex items-center justify-center border border-zinc-700/60 shrink-0 overflow-hidden">
+          <img
+            src="https://yt3.googleusercontent.com/ytc/AIdro_kgg-SfDNQTT4MoWjXuiwMg31STY4TUWQmAkFdXv9s8kiM=s900-c-k-c0x00ffffff-no-rj"
+            alt="Logo SMKN Kasomalang"
+            class="w-full h-full object-cover"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <i data-lucide="building-2" class="w-6 h-6 hidden"></i>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">SMKN Kasomalang</p>
+          <h2 class="text-xl font-bold mt-0.5">Login Petugas Sarpras</h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Wajib menggunakan akun Supabase Auth (<code>authenticated</code>).</p>
+        </div>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input id="loginEmail" type="email" value="nekassarpras@gmail.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Password akun Supabase Auth" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none" />
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs rounded-xl p-3 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-sm font-semibold transition cursor-pointer">
+          Masuk Supabase Auth
+        </button>
       </form>
+      <button type="button" onclick="closeModal('loginModal'); openSupabaseModal();" class="w-full py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold transition cursor-pointer">
+        Pengaturan Koneksi Supabase
+      </button>
     </div>
+  </div>
 
-    <div class="card">
-      <div class="toolbar">
-        <h2 style="margin:0;">Daftar Pengelolaan Peminjaman</h2>
-        <div class="toolbar-left">
-          <select id="filterLokasi">
-            <option value="">Semua Lokasi</option>
-          </select>
-          <select id="filterStatus">
-            <option value="">Semua Status</option>
-            <option value="alert">Jatuh Tempo / Terlambat</option>
-            <option value="dipinjam">Dipinjam</option>
-            <option value="kembali">Selesai</option>
-            <option value="hilang">Hilang</option>
-          </select>
-          <input type="search" id="searchInput" placeholder="Cari barang / penanggung jawab..." />
-        </div>
+  <!-- SUPABASE MODAL -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Koneksi Supabase</h3>
+        <button onclick="closeSupabaseModal()" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Kode & Barang</th>
-              <th>Penanggung Jawab Peminjam</th>
-              <th>Lokasi</th>
-              <th>Jumlah</th>
-              <th>Batas Kembali</th>
-              <th>Status</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="loanTable"></tbody>
-        </table>
+      <div>
+        <label class="block text-xs font-semibold mb-1">SUPABASE_URL</label>
+        <input id="inputSupabaseUrl" type="url" placeholder="https://zfjisdynbxkbqmbjvhnu.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm outline-none" />
+      </div>
+      <div>
+        <label class="block text-xs font-semibold mb-1">SUPABASE_ANON_KEY / PUBLISHABLE_KEY</label>
+        <textarea id="inputSupabaseKey" rows="3" placeholder="sb_publishable_..." class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-xs font-mono outline-none"></textarea>
+      </div>
+      <div id="supabaseStatusMsg" class="hidden text-xs rounded-xl p-3 font-medium"></div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button onclick="testSupabaseConnection()" class="px-3.5 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">Test Koneksi</button>
+        <button onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan &amp; Hubungkan</button>
       </div>
     </div>
   </div>
 
+  <!-- CRUD MODALS -->
+  <div id="barangModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Barang Inventaris</h3><button onclick="closeModal('barangModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveBarang(event)" class="space-y-3">
+        <input type="hidden" id="barangEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kode</label><input id="barangKode" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Jumlah</label><input id="barangJumlah" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Barang</label><input id="barangNama" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Lokasi</label><input id="barangLokasi" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Kondisi</label><select id="barangKondisi" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nilai Aset (Rp)</label><input id="barangNilai" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('barangModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="mutasiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Catat Mutasi / Peminjaman</h3><button onclick="closeModal('mutasiModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveMutasi(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input id="mutasiTanggal" type="date" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Jenis</label><select id="mutasiJenis" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm"><option>Mutasi Ruangan</option><option>Peminjaman</option><option>Pengembalian</option></select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Barang</label><select id="mutasiBarangId" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm"></select></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Data Peminjam / PJ</label><input id="mutasiPeminjam" required placeholder="Nama peminjam / guru / kelas" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Lokasi Tujuan / Penggunaan</label><input id="mutasiLokasi" required placeholder="Misal: Lab RPL 2 / Kelas X" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Jumlah</label><input id="mutasiJumlah" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('mutasiModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="ruanganModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Ruangan &amp; Bangunan</h3><button onclick="closeModal('ruanganModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveRuangan(event)" class="space-y-3">
+        <input type="hidden" id="ruanganEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kode</label><input id="ruanganKode" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Luas (m²)</label><input id="ruanganLuas" type="number" min="1" value="64" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Ruangan</label><input id="ruanganNama" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Jenis</label><input id="ruanganJenis" value="Laboratorium" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Kondisi</label><select id="ruanganKondisi" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Penanggung Jawab</label><input id="ruanganPj" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('ruanganModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="lahanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Lahan &amp; Tanah</h3><button onclick="closeModal('lahanModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveLahan(event)" class="space-y-3">
+        <input type="hidden" id="lahanEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kode</label><input id="lahanKode" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Luas (m²)</label><input id="lahanLuas" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Persil</label><input id="lahanNama" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">No. Sertifikat</label><input id="lahanSertifikat" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Status</label><input id="lahanStatus" value="SHM / Pemprov Jabar" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('lahanModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="listrikModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Listrik &amp; Utilitas</h3><button onclick="closeModal('listrikModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveListrik(event)" class="space-y-3">
+        <input type="hidden" id="listrikEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">ID / Meteran</label><input id="listrikKode" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Daya (kVA)</label><input id="listrikDaya" type="number" step="0.1" min="0" value="33" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Titik</label><input id="listrikNama" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kategori</label><select id="listrikKategori" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm"><option>PLN Utama</option><option>Genset</option><option>Panel Distribusi</option><option>Air Bersih</option></select></div>
+          <div><label class="block text-xs font-semibold mb-1">Status</label><select id="listrikStatus" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm"><option>Aktif</option><option>Siaga</option><option>Perbaikan</option></select></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('listrikModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="bastModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/65 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-lg w-full p-6 space-y-3">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Upload Scan BAST</h3><button onclick="closeModal('bastModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveBast(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">No. BAST</label><input id="bastNomor" required placeholder="BAST/SARPRAS/001" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input id="bastTanggal" type="date" required class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Pihak Penerima</label><input id="bastPihak" required placeholder="Kepala Lab RPL" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-sm" /></div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">File Scan (PDF / JPG / PNG, maks 10 MB)</label>
+          <input id="bastFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="onBastFileChange(event)" class="w-full text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('bastModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs font-semibold cursor-pointer">Simpan BAST</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="bastPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/75 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-w-3xl w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="bastPreviewTitle" class="text-base font-bold">Pratinjau BAST</h3>
+        <button onclick="closeModal('bastPreviewModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="bastPreviewBody" class="h-[65vh] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-950 flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
   <script>
-    const STORAGE_KEY = "sarpras_dashboard_data_v2";
-    const NOTIF_SENT_KEY = "sarpras_notif_sent_date";
+    const SARPRAS_EMAIL = 'nekassarpras@gmail.com';
+    const SCHOOL_LOGO_URL = 'https://yt3.googleusercontent.com/ytc/AIdro_kgg-SfDNQTT4MoWjXuiwMg31STY4TUWQmAkFdXv9s8kiM=s900-c-k-c0x00ffffff-no-rj';
+    const DEFAULT_SUPABASE_URL = 'https://zfjisdynbxkbqmbjvhnu.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable__Qcml3omf-kLA-5M2D5AaQ_0m-hfom8';
+    const THEME_KEY = 'smknk_theme_v1';
+    const SUPABASE_CFG_KEY = 'smknk_supabase_cfg_v1';
+    const BAST_BUCKET = 'bast-scans';
 
-    const seedData = [
-      {
-        id: 1,
-        kodeBarang: "SRP-001",
-        namaBarang: "Proyektor HDMI",
-        penanggungJawab: "Budi Santoso",
-        lokasi: "Lab RPL 1",
-        jumlah: 1,
-        batasKembali: "2026-12-18",
-        status: "dipinjam"
-      },
-      {
-        id: 2,
-        kodeBarang: "SRP-002",
-        namaBarang: "Kabel Roll 10m",
-        penanggungJawab: "Siti Aminah",
-        lokasi: "Aula Utama",
-        jumlah: 2,
-        batasKembali: "2026-12-16",
-        status: "dipinjam"
+    const SQL_SCHEMA = `-- Jalankan supabase_setup_smkn_kasomalang.sql di Supabase SQL Editor`;
+
+    const TAB_META = {
+      inventaris: { title: 'Aset & Barang Bergerak', subtitle: 'Inventaris perangkat lab, meubelair, dan peralatan sekolah SMKN Kasomalang.' },
+      mutasi: { title: 'Mutasi & Peminjaman', subtitle: 'Riwayat perpindahan ruang, peminjaman, dan sinkronisasi lokasi aset.' },
+      ruangan: { title: 'Ruangan & Bangunan', subtitle: 'Pendataan ruang kelas, laboratorium RPL/TKJ, bengkel, dan kondisi fisik.' },
+      lahan: { title: 'Lahan & Sertifikat Tanah', subtitle: 'Administrasi persil, nomor sertifikat, luas area, dan status kepemilikan.' },
+      listrik: { title: 'Kelistrikan & Utilitas', subtitle: 'Pemantauan daya PLN, genset cadangan, panel distribusi, dan utilitas air.' },
+      bast: { title: 'Arsip Scan BAST', subtitle: 'Penyimpanan digital Berita Acara Serah Terima (PDF/Gambar) & cetak formulir.' },
+      audit: { title: 'Audit Log & Rekap Lokasi', subtitle: 'Rekapitulasi aset per ruangan via RPC dan jejak perubahan otomatis Supabase.' },
+      sql: { title: 'Skema SQL & Konfigurasi', subtitle: 'Struktur tabel PostgreSQL, kebijakan RLS, dan panduan koneksi Supabase.' },
+    };
+
+    let supabaseClient = null;
+    let isSupabaseMode = false;
+    let currentSession = null;
+    let activeTab = 'inventaris';
+    let selectedBastFile = null;
+    let notifications = [];
+    let unreadNotifCount = 0;
+    let appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function normalizeSupabaseUrl(url) {
+      return String(url || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    }
+
+    function safeJsonParse(raw, fallback) {
+      try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatRupiah(val) {
+      return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (label) label.textContent = isDark ? 'Terang' : 'Gelap';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      sidebar.classList.toggle('-translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tabContent-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const isActive = b.id === `tabBtn-${tab}`;
+        b.className = `tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left ${
+          isActive
+            ? 'sidebar-item-active font-semibold'
+            : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 hover:text-zinc-900 dark:hover:text-zinc-100'
+        }`;
+      });
+      const meta = TAB_META[tab];
+      if (meta) {
+        document.getElementById('activePageTitle').textContent = meta.title;
+        document.getElementById('activePageSubtitle').textContent = meta.subtitle;
       }
-    ];
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      toggleMobileSidebar(false);
+      if (window.lucide) lucide.createIcons();
     }
 
-    function todayISO() {
-      const now = new Date();
-      const offset = now.getTimezoneOffset() * 60000;
-      return new Date(now - offset).toISOString().slice(0, 10);
+    function copyEmailContact() {
+      navigator.clipboard?.writeText(SARPRAS_EMAIL).catch(() => {});
+      showToast(`Email ${SARPRAS_EMAIL} disalin.`, 'success');
     }
 
-    function loadItems() {
+    function updateSessionUI() {
+      const badge = document.getElementById('sessionUserBadge');
+      const emailEl = document.getElementById('sessionUserEmail');
+      const logoutBtn = document.getElementById('btnLogout');
+      const loginModal = document.getElementById('loginModal');
+      const mainEl = document.getElementById('protectedMain');
+      const gateEl = document.getElementById('authGateScreen');
+      const isAuthenticated = Boolean(currentSession?.email && isSupabaseMode);
+
+      if (isAuthenticated) {
+        emailEl.textContent = currentSession.email;
+        badge?.classList.remove('hidden'); badge?.classList.add('inline-flex');
+        logoutBtn?.classList.remove('hidden'); logoutBtn?.classList.add('inline-flex');
+        loginModal?.classList.add('hidden'); loginModal?.classList.remove('flex');
+        mainEl?.classList.remove('hidden');
+        mainEl?.removeAttribute('aria-hidden');
+        gateEl?.classList.add('hidden');
+      } else {
+        badge?.classList.add('hidden'); badge?.classList.remove('inline-flex');
+        logoutBtn?.classList.add('hidden'); logoutBtn?.classList.remove('inline-flex');
+        mainEl?.classList.add('hidden');
+        mainEl?.setAttribute('aria-hidden', 'true');
+        gateEl?.classList.remove('hidden');
+        loginModal?.classList.remove('hidden'); loginModal?.classList.add('flex');
+      }
+    }
+
+    function openLoginGate() {
+      document.getElementById('loginErrorMsg')?.classList.add('hidden');
+      const loginModal = document.getElementById('loginModal');
+      loginModal?.classList.remove('hidden');
+      loginModal?.classList.add('flex');
+    }
+
+    function requireAuth(actionLabel = 'melakukan aksi ini') {
+      if (!supabaseClient || !currentSession?.email || !isSupabaseMode) {
+        showToast(`Akses ditolak: login Supabase Auth diperlukan untuk ${actionLabel}.`, 'error');
+        openLoginGate();
+        return false;
+      }
+      return true;
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById('loginErrorMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function checkExistingSession() {
+      if (!supabaseClient) {
+        currentSession = null;
+        isSupabaseMode = false;
+        updateConnectionBadge();
+        updateSessionUI();
+        return false;
+      }
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return seedData;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : seedData;
-      } catch {
-        return seedData;
-      }
-    }
-
-    function saveItems(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    }
-
-    function getStatusInfo(item) {
-      if (item.status === "kembali") return { label: "Selesai", cls: "pill-ok", isAlert: false, type: "done" };
-      if (item.status === "hilang") return { label: "Hilang", cls: "pill-late", isAlert: true, type: "late" };
-      const today = todayISO();
-      if (item.batasKembali < today) return { label: "Terlambat", cls: "pill-late", isAlert: true, type: "late" };
-      if (item.batasKembali === today) return { label: "Jatuh Tempo", cls: "pill-due", isAlert: true, type: "due" };
-      return { label: "Dipinjam", cls: "pill-ok", isAlert: false, type: "ok" };
-    }
-
-    function syncLocationOptions(items) {
-      const locations = [...new Set(items.map((i) => i.lokasi).filter(Boolean))].sort();
-      const datalist = document.getElementById("lokasiSuggestions");
-      const filterLokasi = document.getElementById("filterLokasi");
-      const currentFilter = filterLokasi.value;
-
-      datalist.innerHTML = locations.map((loc) => `<option value="${escapeHtml(loc)}"></option>`).join("");
-      filterLokasi.innerHTML = `<option value="">Semua Lokasi</option>` +
-        locations.map((loc) => `<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`).join("");
-
-      if (locations.includes(currentFilter)) {
-        filterLokasi.value = currentFilter;
-      }
-    }
-
-    function maybeTriggerDeviceNotification(alertItems) {
-      if (!("Notification" in window) || Notification.permission !== "granted") return;
-      if (!alertItems.length) return;
-      const today = todayISO();
-      if (localStorage.getItem(NOTIF_SENT_KEY) === today) return;
-
-      const first = alertItems[0];
-      new Notification("Notifikasi Inventaris Sarpras", {
-        body: `${alertItems.length} data perlu tindak lanjut. Contoh: ${first.namaBarang} (${first.penanggungJawab} — ${first.lokasi})`
-      });
-      localStorage.setItem(NOTIF_SENT_KEY, today);
-    }
-
-    function render() {
-      const items = loadItems();
-      syncLocationOptions(items);
-
-      const lokasiFilter = document.getElementById("filterLokasi").value;
-      const statusFilter = document.getElementById("filterStatus").value;
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-
-      const alertItems = items.filter((item) => getStatusInfo(item).isAlert);
-      const activeCount = items.filter((item) => item.status === "dipinjam").length;
-      const doneCount = items.filter((item) => item.status === "kembali").length;
-
-      document.getElementById("statTotal").textContent = items.length;
-      document.getElementById("statActive").textContent = activeCount;
-      document.getElementById("statAlert").textContent = alertItems.length;
-      document.getElementById("statDone").textContent = doneCount;
-      document.getElementById("notifCounter").textContent = `${alertItems.length} Perlu Tindak Lanjut`;
-
-      const notifList = document.getElementById("notifList");
-      if (!alertItems.length) {
-        notifList.innerHTML = `<div style="color:var(--muted);font-size:0.875rem;">Tidak ada notifikasi jatuh tempo atau keterlambatan.</div>`;
-      } else {
-        notifList.innerHTML = alertItems.map((item) => {
-          const info = getStatusInfo(item);
-          const cls = info.type === "late" ? "notif-late" : "notif-due";
-          return `
-            <div class="notif-item ${cls}">
-              <div>
-                <strong>${escapeHtml(info.label)}:</strong> ${escapeHtml(item.namaBarang)}
-                — Penanggung Jawab: <strong>${escapeHtml(item.penanggungJawab)}</strong>
-                | Lokasi: <strong>${escapeHtml(item.lokasi)}</strong>
-              </div>
-              <div>Batas: ${escapeHtml(item.batasKembali)}</div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      const filtered = items.filter((item) => {
-        const info = getStatusInfo(item);
-        if (lokasiFilter && item.lokasi !== lokasiFilter) return false;
-        if (statusFilter === "alert" && !info.isAlert) return false;
-        if (statusFilter && statusFilter !== "alert" && item.status !== statusFilter) return false;
-        if (query) {
-          const hay = `${item.kodeBarang} ${item.namaBarang} ${item.penanggungJawab} ${item.lokasi}`.toLowerCase();
-          if (!hay.includes(query)) return false;
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data?.session?.user) {
+          currentSession = { email: data.session.user.email || SARPRAS_EMAIL };
+          isSupabaseMode = true;
+          updateConnectionBadge();
+          updateSessionUI();
+          return true;
         }
-        return true;
+      } catch {}
+      currentSession = null;
+      isSupabaseMode = false;
+      updateConnectionBadge();
+      updateSessionUI();
+      return false;
+    }
+
+    function bindAuthListener() {
+      if (!supabaseClient?.auth?.onAuthStateChange) return;
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT' || !session?.user) {
+          currentSession = null;
+          isSupabaseMode = false;
+          appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+          updateConnectionBadge();
+          updateSessionUI();
+          renderAll();
+          return;
+        }
+        currentSession = { email: session.user.email || SARPRAS_EMAIL };
+        isSupabaseMode = true;
+        updateConnectionBadge();
+        updateSessionUI();
+        await fetchAllData();
       });
-
-      const tbody = document.getElementById("loanTable");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Belum ada data sesuai filter.</td></tr>`;
-      } else {
-        tbody.innerHTML = filtered.map((item) => {
-          const info = getStatusInfo(item);
-          return `
-            <tr>
-              <td><strong>${escapeHtml(item.namaBarang)}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${escapeHtml(item.kodeBarang)}</span></td>
-              <td>${escapeHtml(item.penanggungJawab)}</td>
-              <td>${escapeHtml(item.lokasi)}</td>
-              <td>${Number(item.jumlah) || 1}</td>
-              <td>${escapeHtml(item.batasKembali)}</td>
-              <td><span class="pill ${info.cls}">${escapeHtml(info.label)}</span></td>
-              <td>
-                <div class="actions">
-                  ${item.status === "dipinjam"
-                    ? `<button type="button" class="btn btn-sm btn-outline" onclick="markReturned(${item.id})">Kembali</button>`
-                    : ""}
-                  <button type="button" class="btn btn-sm btn-muted" onclick="startEdit(${item.id})">Edit</button>
-                  <button type="button" class="btn btn-sm btn-danger" onclick="deleteItem(${item.id})">Hapus</button>
-                </div>
-              </td>
-            </tr>
-          `;
-        }).join("");
-      }
-
-      maybeTriggerDeviceNotification(alertItems);
     }
 
-    function resetForm() {
-      document.getElementById("editId").value = "";
-      document.getElementById("formTitle").textContent = "Tambah Data Peminjaman";
-      document.getElementById("btnSubmit").textContent = "Simpan Data";
-      document.getElementById("btnCancelEdit").style.display = "none";
-      document.getElementById("loanForm").reset();
-      document.getElementById("jumlah").value = "1";
-      document.getElementById("status").value = "dipinjam";
-    }
-
-    window.startEdit = function (id) {
-      const item = loadItems().find((x) => x.id === id);
-      if (!item) return;
-      document.getElementById("editId").value = item.id;
-      document.getElementById("kodeBarang").value = item.kodeBarang;
-      document.getElementById("namaBarang").value = item.namaBarang;
-      document.getElementById("penanggungJawab").value = item.penanggungJawab;
-      document.getElementById("lokasi").value = item.lokasi;
-      document.getElementById("jumlah").value = item.jumlah;
-      document.getElementById("batasKembali").value = item.batasKembali;
-      document.getElementById("status").value = item.status;
-      document.getElementById("formTitle").textContent = "Edit Data Peminjaman";
-      document.getElementById("btnSubmit").textContent = "Update Data";
-      document.getElementById("btnCancelEdit").style.display = "inline-block";
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    window.markReturned = function (id) {
-      const updated = loadItems().map((x) => (x.id === id ? { ...x, status: "kembali" } : x));
-      saveItems(updated);
-      render();
-    };
-
-    window.deleteItem = function (id) {
-      if (!confirm("Hapus data peminjaman ini?")) return;
-      const updated = loadItems().filter((x) => x.id !== id);
-      saveItems(updated);
-      render();
-    };
-
-    document.getElementById("loanForm").addEventListener("submit", (e) => {
+    async function handleLoginSubmit(e) {
       e.preventDefault();
-      const editId = document.getElementById("editId").value;
-      const payload = {
-        kodeBarang: document.getElementById("kodeBarang").value.trim(),
-        namaBarang: document.getElementById("namaBarang").value.trim(),
-        penanggungJawab: document.getElementById("penanggungJawab").value.trim(),
-        lokasi: document.getElementById("lokasi").value.trim(),
-        jumlah: Math.max(1, Number(document.getElementById("jumlah").value) || 1),
-        batasKembali: document.getElementById("batasKembali").value,
-        status: document.getElementById("status").value
-      };
-
-      const items = loadItems();
-      if (editId) {
-        const idx = items.findIndex((x) => String(x.id) === String(editId));
-        if (idx !== -1) items[idx] = { ...items[idx], ...payload };
-      } else {
-        items.unshift({ id: Date.now(), ...payload });
+      const email = document.getElementById('loginEmail')?.value.trim() || '';
+      const password = document.getElementById('loginPassword')?.value || '';
+      document.getElementById('loginErrorMsg')?.classList.add('hidden');
+      if (!email || !password) { showLoginError('Email dan password wajib diisi.'); return; }
+      if (!window.supabase) { showLoginError('SDK Supabase gagal dimuat.'); return; }
+      if (!supabaseClient) {
+        const cfg = getSavedSupabaseConfig();
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+        bindAuthListener();
       }
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error || !data?.session?.user) {
+          currentSession = null;
+          isSupabaseMode = false;
+          updateConnectionBadge();
+          updateSessionUI();
+          showLoginError('Login Supabase gagal: ' + (error?.message || 'Sesi tidak valid.'));
+          return;
+        }
+        currentSession = { email: data.user.email || email };
+        isSupabaseMode = true;
+        updateConnectionBadge();
+        updateSessionUI();
+        await fetchAllData();
+        showToast(`Masuk sebagai ${currentSession.email}`, 'success');
+      } catch (err) {
+        showLoginError(err.message);
+      }
+    }
 
-      saveItems(items);
-      resetForm();
-      render();
-    });
+    async function handleLogout() {
+      if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch {}
+      }
+      currentSession = null;
+      isSupabaseMode = false;
+      updateConnectionBadge();
+      appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+      renderAll();
+      updateSessionUI();
+      showToast('Sesi Supabase berakhir.', 'success');
+    }
 
-    document.getElementById("btnCancelEdit").addEventListener("click", resetForm);
-    document.getElementById("filterLokasi").addEventListener("change", render);
-    document.getElementById("filterStatus").addEventListener("change", render);
-    document.getElementById("searchInput").addEventListener("input", render);
+    function getSavedSupabaseConfig() {
+      const saved = safeJsonParse(localStorage.getItem(SUPABASE_CFG_KEY), null);
+      if (saved?.url && saved?.key) return { url: normalizeSupabaseUrl(saved.url), key: String(saved.key).trim() };
+      return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+    }
 
-    document.getElementById("btnEnableNotif").addEventListener("click", async () => {
-      if (!("Notification" in window)) {
-        alert("Perangkat/WebView ini tidak mendukung notifikasi browser.");
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connectionBadge');
+      if (!badge) return;
+      badge.innerHTML = isSupabaseMode
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Supabase Terhubung'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Belum Terhubung';
+    }
+
+    async function fetchAllData() {
+      if (!supabaseClient || !currentSession) {
+        isSupabaseMode = false;
+        updateConnectionBadge();
+        appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+        renderAll();
         return;
       }
-      const perm = await Notification.requestPermission();
-      alert(perm === "granted" ? "Notifikasi perangkat aktif." : "Izin notifikasi belum diberikan.");
-      render();
-    });
-
-    document.getElementById("btnExport").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(loadItems(), null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `inventaris-sarpras-${todayISO()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("btnImportTrigger").addEventListener("click", () => {
-      document.getElementById("importFile").click();
-    });
-
-    document.getElementById("importFile").addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
       try {
-        const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (!Array.isArray(parsed)) throw new Error("Format tidak valid");
-        saveItems(parsed);
-        render();
-        alert("Data berhasil diimpor.");
-      } catch {
-        alert("Gagal mengimpor file JSON.");
-      } finally {
-        e.target.value = "";
+        const [b, m, r, l, el, bs] = await Promise.all([
+          supabaseClient.from('inventaris_items').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('inventaris_mutasi').select('*').order('tanggal', { ascending: false }),
+          supabaseClient.from('sarpras_ruangan').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('sarpras_lahan').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('sarpras_listrik').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('inventaris_bast').select('*').order('tanggal', { ascending: false }),
+        ]);
+        const err = b.error || m.error || r.error || l.error || el.error || bs.error;
+        if (err) throw new Error(err.message);
+        isSupabaseMode = true;
+        updateConnectionBadge();
+        appData = {
+          ...appData,
+          barang: b.data || [],
+          mutasi: m.data || [],
+          ruangan: r.data || [],
+          lahan: l.data || [],
+          listrik: el.data || [],
+          bast: bs.data || [],
+        };
+        await refreshAuditAndRekap(true);
+        renderAll();
+      } catch (err) {
+        isSupabaseMode = false;
+        updateConnectionBadge();
+        showToast('Gagal memuat data Supabase: ' + err.message, 'error');
+        renderAll();
       }
-    });
+    }
 
-    render();
+    async function refreshAuditAndRekap(silent = false) {
+      if (!supabaseClient || !currentSession) {
+        appData.rekapLokasi = [];
+        appData.auditLogs = [];
+        renderAuditAndRekap();
+        return;
+      }
+      try {
+        const [rpcRes, logRes] = await Promise.all([
+          supabaseClient.rpc('fn_rekap_inventaris_lokasi'),
+          supabaseClient.from('sarpras_audit_log').select('*').order('created_at', { ascending: false }).limit(30),
+        ]);
+        if (rpcRes.error) throw new Error(rpcRes.error.message);
+        if (logRes.error) throw new Error(logRes.error.message);
+        appData.rekapLokasi = Array.isArray(rpcRes.data) ? rpcRes.data : [];
+        appData.auditLogs = Array.isArray(logRes.data) ? logRes.data : [];
+        renderAuditAndRekap();
+        if (!silent) showToast('Audit log & rekap lokasi diperbarui.', 'success');
+      } catch (err) {
+        if (!silent) showToast('Gagal memuat RPC/Audit Log: ' + err.message, 'error');
+      }
+    }
+
+    function openSupabaseModal() {
+      const cfg = getSavedSupabaseConfig();
+      document.getElementById('inputSupabaseUrl').value = cfg?.url || DEFAULT_SUPABASE_URL;
+      document.getElementById('inputSupabaseKey').value = cfg?.key || DEFAULT_SUPABASE_KEY;
+      document.getElementById('supabaseStatusMsg')?.classList.add('hidden');
+      document.getElementById('supabaseModal').classList.remove('hidden');
+      document.getElementById('supabaseModal').classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeSupabaseModal() { closeModal('supabaseModal'); }
+
+    async function testSupabaseConnection() {
+      const url = normalizeSupabaseUrl(document.getElementById('inputSupabaseUrl').value);
+      const key = document.getElementById('inputSupabaseKey').value.trim();
+      const msg = document.getElementById('supabaseStatusMsg');
+      msg.classList.remove('hidden');
+      try {
+        const c = window.supabase.createClient(url, key);
+        const { data: sess } = await c.auth.getSession();
+        if (!sess?.session) {
+          msg.className = 'text-xs rounded-xl p-3 bg-amber-50 text-amber-800';
+          msg.textContent = 'URL/Key valid, tetapi belum ada sesi Supabase Auth. Silakan login dulu.';
+          return;
+        }
+        const { error } = await c.from('inventaris_items').select('id').limit(1);
+        if (error) throw error;
+        msg.className = 'text-xs rounded-xl p-3 bg-emerald-50 text-emerald-700';
+        msg.textContent = 'Koneksi & sesi Supabase Auth berhasil!';
+      } catch (e) {
+        msg.className = 'text-xs rounded-xl p-3 bg-rose-50 text-rose-700';
+        msg.textContent = 'Gagal: ' + e.message;
+      }
+    }
+
+    async function saveSupabaseConfig() {
+      const url = normalizeSupabaseUrl(document.getElementById('inputSupabaseUrl').value);
+      const key = document.getElementById('inputSupabaseKey').value.trim();
+      if (!url || !key) return;
+      localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url, key }));
+      supabaseClient = window.supabase.createClient(url, key);
+      bindAuthListener();
+      await checkExistingSession();
+      if (!currentSession) {
+        closeSupabaseModal();
+        openLoginGate();
+        showToast('Konfigurasi tersimpan. Silakan login Supabase Auth.', 'success');
+        return;
+      }
+      await fetchAllData();
+      closeSupabaseModal();
+      showToast(isSupabaseMode ? 'Terhubung ke Supabase.' : 'Koneksi gagal, periksa RLS/tabel.', isSupabaseMode ? 'success' : 'error');
+    }
+
+    function renderKPI() {
+      const totalUnit = appData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBaik = appData.barang.filter((x) => x.kondisi === 'Baik').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const luasLahan = appData.lahan.reduce((s, x) => s + Number(x.luas || 0), 0);
+      const dayaListrik = appData.listrik.reduce((s, x) => s + Number(x.daya_kva || 0), 0);
+      const nilaiAset = appData.barang.reduce((s, x) => s + Number(x.nilai || 0), 0);
+      document.getElementById('kpiTotalItem').textContent = totalUnit;
+      document.getElementById('kpiUnitBaik').textContent = unitBaik;
+      document.getElementById('kpiTotalRuangan').textContent = appData.ruangan.length;
+      document.getElementById('kpiLuasLahan').textContent = `${luasLahan.toLocaleString('id-ID')} m²`;
+      document.getElementById('kpiDayaListrik').textContent = `${dayaListrik} kVA`;
+      document.getElementById('kpiNilaiAset').textContent = formatRupiah(nilaiAset);
+      document.getElementById('kpiTotalBast').textContent = `${appData.bast.length} scan`;
+    }
+
+    function renderTabelBarang() {
+      const q = (document.getElementById('filterBarangCari')?.value || '').trim().toLowerCase();
+      const cond = document.getElementById('filterBarangKondisi')?.value || '';
+      const rows = appData.barang.filter((b) => (!q || b.kode.toLowerCase().includes(q) || b.nama.toLowerCase().includes(q)) && (!cond || b.kondisi === cond));
+      document.getElementById('tbodyBarang').innerHTML = rows.length ? rows.map((b) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(b.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(b.nama)}</td>
+          <td class="py-3 px-4 text-zinc-500">${escapeHTML(b.lokasi)}</td>
+          <td class="py-3 px-4 text-center font-semibold">${b.jumlah}</td>
+          <td class="py-3 px-4">${escapeHTML(b.kondisi)}</td>
+          <td class="py-3 px-4 text-right">${formatRupiah(b.nilai)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openBarangModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('barang','${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-zinc-500">Belum ada data barang.</td></tr>`;
+    }
+
+    function renderTabelMutasi() {
+      document.getElementById('tbodyMutasi').innerHTML = appData.mutasi.length ? appData.mutasi.map((m) => {
+        const b = appData.barang.find((x) => x.id === m.barang_id);
+        const peminjam = m.peminjam || m.tujuan || '-';
+        const lokasi = m.lokasi || (m.jenis === 'Mutasi Ruangan' ? m.tujuan : (b?.lokasi || '-'));
+        return `<tr>
+          <td class="py-3 px-4 text-xs">${escapeHTML(m.tanggal)}</td>
+          <td class="py-3 px-4 font-semibold">${b ? escapeHTML(b.nama) : '-'}</td>
+          <td class="py-3 px-4">${escapeHTML(m.jenis)}</td>
+          <td class="py-3 px-4">${escapeHTML(peminjam)}</td>
+          <td class="py-3 px-4 text-zinc-500">${escapeHTML(lokasi)}</td>
+          <td class="py-3 px-4 text-center">${m.jumlah}</td>
+          <td class="py-3 px-4 text-center"><button onclick="deleteRecord('mutasi','${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="py-8 text-center text-zinc-500">Belum ada mutasi atau peminjaman.</td></tr>`;
+    }
+
+    function renderDashboardUpdates() {
+      const unitBaik = appData.barang.filter((x) => x.kondisi === 'Baik').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitRingan = appData.barang.filter((x) => x.kondisi === 'Rusak Ringan').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBerat = appData.barang.filter((x) => x.kondisi === 'Rusak Berat').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const totalPinjam = appData.mutasi.filter((m) => m.jenis === 'Peminjaman').length;
+
+      const elBaik = document.getElementById('dashUnitBaik');
+      if (elBaik) elBaik.textContent = `${unitBaik} unit`;
+      const elRingan = document.getElementById('dashUnitRusakRingan');
+      if (elRingan) elRingan.textContent = `${unitRingan} unit`;
+      const elBerat = document.getElementById('dashUnitRusakBerat');
+      if (elBerat) elBerat.textContent = `${unitBerat} unit`;
+      const elPinjam = document.getElementById('dashTotalPinjam');
+      if (elPinjam) elPinjam.textContent = `${totalPinjam}`;
+      const elSync = document.getElementById('dashboardLastSync');
+      if (elSync) elSync.textContent = `Update: ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`;
+
+      const mutasiEl = document.getElementById('dashRecentMutasi');
+      if (mutasiEl) {
+        const recent = appData.mutasi.slice(0, 4);
+        mutasiEl.innerHTML = recent.length ? recent.map((m) => {
+          const b = appData.barang.find((x) => x.id === m.barang_id);
+          const peminjam = m.peminjam || m.tujuan || '-';
+          const lokasi = m.lokasi || (b?.lokasi || '-');
+          return `<div class="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-100 dark:border-zinc-800">
+            <p class="font-semibold text-zinc-800 dark:text-zinc-100 truncate">${b ? escapeHTML(b.nama) : 'Barang'} (${m.jumlah})</p>
+            <p class="text-[11px] text-zinc-500 truncate">${escapeHTML(m.jenis)} • ${escapeHTML(peminjam)} • ${escapeHTML(lokasi)}</p>
+          </div>`;
+        }).join('') : `<p class="text-zinc-500">Belum ada aktivitas peminjaman/mutasi.</p>`;
+      }
+
+      const auditEl = document.getElementById('dashRecentAudit');
+      if (auditEl) {
+        const logs = (appData.auditLogs || []).slice(0, 4);
+        auditEl.innerHTML = logs.length ? logs.map((l) => `
+          <div class="p-2 rounded-lg bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-100 dark:border-zinc-800">
+            <p class="font-semibold text-zinc-800 dark:text-zinc-100">${escapeHTML(l.aksi)} — <span class="font-mono font-normal">${escapeHTML(l.tabel)}</span></p>
+            <p class="text-[11px] text-zinc-500 truncate">${escapeHTML(l.actor_email || SARPRAS_EMAIL)} • ${escapeHTML(String(l.created_at || '').replace('T', ' ').slice(0, 16))}</p>
+          </div>`).join('') : `<p class="text-zinc-500">Belum ada log perubahan sistem.</p>`;
+      }
+    }
+
+    function buildNotifications() {
+      const list = [];
+      appData.barang
+        .filter((b) => b.kondisi === 'Rusak Berat' || b.kondisi === 'Rusak Ringan')
+        .slice(0, 5)
+        .forEach((b) => {
+          list.push({
+            id: `cond-${b.id}`,
+            title: `${b.kondisi}: ${b.nama}`,
+            desc: `Lokasi ${b.lokasi} (${b.jumlah} unit)`,
+            type: b.kondisi === 'Rusak Berat' ? 'error' : 'warning',
+          });
+        });
+      appData.mutasi
+        .filter((m) => m.jenis === 'Peminjaman')
+        .slice(0, 5)
+        .forEach((m) => {
+          const b = appData.barang.find((x) => x.id === m.barang_id);
+          list.push({
+            id: `pinjam-${m.id}`,
+            title: `Peminjaman: ${b ? b.nama : 'Barang'}`,
+            desc: `Peminjam: ${m.peminjam || m.tujuan || '-'} • Lokasi: ${m.lokasi || '-'}`,
+            type: 'info',
+          });
+        });
+      notifications = list;
+      unreadNotifCount = list.length;
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const badge = document.getElementById('notifBadge');
+      const listEl = document.getElementById('notifList');
+      if (badge) {
+        badge.textContent = unreadNotifCount > 9 ? '9+' : String(unreadNotifCount);
+        badge.classList.toggle('hidden', unreadNotifCount === 0);
+      }
+      if (!listEl) return;
+      listEl.innerHTML = notifications.length ? notifications.map((n) => `
+        <div class="px-4 py-3 text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800/60 transition">
+          <p class="font-semibold ${n.type === 'error' ? 'text-rose-600 dark:text-rose-400' : n.type === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-900 dark:text-zinc-100'}">${escapeHTML(n.title)}</p>
+          <p class="text-[11px] text-zinc-500 mt-0.5">${escapeHTML(n.desc)}</p>
+        </div>`).join('') : `<div class="px-4 py-6 text-center text-xs text-zinc-500">Tidak ada notifikasi baru.</div>`;
+    }
+
+    function toggleNotifPanel() {
+      const panel = document.getElementById('notifPanel');
+      panel?.classList.toggle('hidden');
+    }
+
+    function markAllNotifsRead() {
+      unreadNotifCount = 0;
+      renderNotifications();
+      document.getElementById('notifPanel')?.classList.add('hidden');
+      showToast('Semua notifikasi ditandai dibaca.', 'success');
+    }
+
+    function renderTabelRuangan() {
+      document.getElementById('tbodyRuangan').innerHTML = appData.ruangan.length ? appData.ruangan.map((r) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(r.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(r.nama)}</td>
+          <td class="py-3 px-4">${escapeHTML(r.jenis)}</td>
+          <td class="py-3 px-4 text-center">${r.luas}</td>
+          <td class="py-3 px-4">${escapeHTML(r.kondisi)}</td>
+          <td class="py-3 px-4">${escapeHTML(r.pj)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openRuanganModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('ruangan','${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-zinc-500">Belum ada ruangan.</td></tr>`;
+    }
+
+    function renderTabelLahan() {
+      document.getElementById('tbodyLahan').innerHTML = appData.lahan.length ? appData.lahan.map((l) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(l.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(l.nama)}</td>
+          <td class="py-3 px-4">${escapeHTML(l.sertifikat)}</td>
+          <td class="py-3 px-4 text-center">${Number(l.luas).toLocaleString('id-ID')}</td>
+          <td class="py-3 px-4">${escapeHTML(l.status)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openLahanModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('lahan','${l.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-zinc-500">Belum ada data lahan.</td></tr>`;
+    }
+
+    function renderTabelListrik() {
+      document.getElementById('tbodyListrik').innerHTML = appData.listrik.length ? appData.listrik.map((el) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(el.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(el.nama)}</td>
+          <td class="py-3 px-4">${escapeHTML(el.kategori)}</td>
+          <td class="py-3 px-4 text-center font-semibold">${el.daya_kva}</td>
+          <td class="py-3 px-4">${escapeHTML(el.status)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openListrikModal('${el.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('listrik','${el.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-zinc-500">Belum ada data listrik &amp; utilitas.</td></tr>`;
+    }
+
+    function renderTabelBast() {
+      const q = (document.getElementById('filterBastCari')?.value || '').trim().toLowerCase();
+      const rows = appData.bast.filter((b) => !q || b.nomor.toLowerCase().includes(q) || b.pihak.toLowerCase().includes(q));
+      document.getElementById('tbodyBast').innerHTML = rows.length ? rows.map((b) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(b.nomor)}</td>
+          <td class="py-3 px-4 text-xs">${escapeHTML(b.tanggal)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(b.pihak)}</td>
+          <td class="py-3 px-4 text-xs text-zinc-500">${escapeHTML(b.file_name)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="previewBast('${b.id}')" class="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold cursor-pointer">Lihat</button>
+            <button onclick="deleteRecord('bast','${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-zinc-500">Belum ada arsip scan BAST.</td></tr>`;
+    }
+
+    function renderAuditAndRekap() {
+      const rekapBody = document.getElementById('tbodyRekapLokasi');
+      if (rekapBody) {
+        const rows = appData.rekapLokasi || [];
+        rekapBody.innerHTML = rows.length ? rows.map((r) => `
+          <tr>
+            <td class="py-3 px-4 font-semibold">${escapeHTML(r.lokasi)}</td>
+            <td class="py-3 px-4 text-center">${r.total_item}</td>
+            <td class="py-3 px-4 text-center font-semibold">${r.total_unit}</td>
+            <td class="py-3 px-4 text-center text-emerald-600 dark:text-emerald-400 font-semibold">${r.unit_baik}</td>
+            <td class="py-3 px-4 text-center text-amber-600 dark:text-amber-400">${r.unit_rusak_ringan}</td>
+            <td class="py-3 px-4 text-center text-rose-600 dark:text-rose-400">${r.unit_rusak_berat}</td>
+            <td class="py-3 px-4 text-right">${formatRupiah(r.total_nilai)}</td>
+          </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-zinc-500">Belum ada rekap lokasi.</td></tr>`;
+      }
+
+      const logBody = document.getElementById('tbodyAuditLog');
+      if (logBody) {
+        const q = (document.getElementById('filterAuditCari')?.value || '').trim().toLowerCase();
+        const logs = (appData.auditLogs || []).filter((l) => {
+          if (!q) return true;
+          return (
+            String(l.tabel || '').toLowerCase().includes(q) ||
+            String(l.aksi || '').toLowerCase().includes(q) ||
+            String(l.actor_email || '').toLowerCase().includes(q) ||
+            String(l.record_id || '').toLowerCase().includes(q)
+          );
+        });
+        logBody.innerHTML = logs.length ? logs.map((l) => `
+          <tr>
+            <td class="py-3 px-4 text-xs font-mono text-zinc-500">${escapeHTML(String(l.created_at || '').replace('T', ' ').slice(0, 19))}</td>
+            <td class="py-3 px-4 font-mono text-xs">${escapeHTML(l.tabel)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-zinc-100 dark:bg-zinc-800">${escapeHTML(l.aksi)}</span></td>
+            <td class="py-3 px-4 text-xs">${escapeHTML(l.actor_email || SARPRAS_EMAIL)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-zinc-500">${escapeHTML(l.record_id || '-')}</td>
+          </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-zinc-500">Belum ada audit log.</td></tr>`;
+      }
+    }
+
+    function downloadCSVFile(filename, headers, rows) {
+      const lines = [headers.join(','), ...rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportRekapLokasiCSV() {
+      if (!requireAuth('mengunduh CSV Rekap Lokasi')) return;
+      const rows = (appData.rekapLokasi || []).map((r) => [r.lokasi, r.total_item, r.total_unit, r.unit_baik, r.unit_rusak_ringan, r.unit_rusak_berat, r.total_nilai]);
+      downloadCSVFile(`rekap_lokasi_sarpras_${getTodayISO()}.csv`, ['Lokasi', 'Total_Item', 'Total_Unit', 'Unit_Baik', 'Rusak_Ringan', 'Rusak_Berat', 'Total_Nilai'], rows);
+      showToast('CSV Rekap Lokasi diunduh.', 'success');
+    }
+
+    function exportAuditLogCSV() {
+      if (!requireAuth('mengunduh CSV Audit Log')) return;
+      const rows = (appData.auditLogs || []).map((l) => [l.created_at, l.tabel, l.aksi, l.actor_email || SARPRAS_EMAIL, l.record_id || '']);
+      downloadCSVFile(`audit_log_sarpras_${getTodayISO()}.csv`, ['Waktu', 'Tabel', 'Aksi', 'Operator', 'Record_ID'], rows);
+      showToast('CSV Audit Log diunduh.', 'success');
+    }
+
+    function exportInventarisCSV() {
+      if (!requireAuth('mengunduh CSV Inventaris')) return;
+      const rows = appData.barang.map((b) => [b.kode, b.nama, b.lokasi, b.jumlah, b.kondisi, b.nilai]);
+      downloadCSVFile(`inventaris_smkn_kasomalang_${getTodayISO()}.csv`, ['Kode', 'Nama', 'Lokasi', 'Jumlah', 'Kondisi', 'Nilai'], rows);
+      showToast('CSV diunduh.', 'success');
+    }
+
+    function renderAll() {
+      renderKPI(); renderDashboardUpdates(); buildNotifications(); renderTabelBarang(); renderTabelMutasi(); renderTabelRuangan(); renderTabelLahan(); renderTabelListrik(); renderTabelBast(); renderAuditAndRekap();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    function openBarangModal(id = '') {
+      const item = appData.barang.find((x) => x.id === id);
+      document.getElementById('barangEditId').value = item?.id || '';
+      document.getElementById('barangKode').value = item?.kode || '';
+      document.getElementById('barangNama').value = item?.nama || '';
+      document.getElementById('barangLokasi').value = item?.lokasi || '';
+      document.getElementById('barangJumlah').value = item?.jumlah || 1;
+      document.getElementById('barangKondisi').value = item?.kondisi || 'Baik';
+      document.getElementById('barangNilai').value = item?.nilai || 0;
+      openModal('barangModal');
+    }
+
+    async function handleSaveBarang(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      const id = document.getElementById('barangEditId').value;
+      const payload = {
+        kode: document.getElementById('barangKode').value.trim(),
+        nama: document.getElementById('barangNama').value.trim(),
+        lokasi: document.getElementById('barangLokasi').value.trim(),
+        jumlah: Number(document.getElementById('barangJumlah').value || 1),
+        kondisi: document.getElementById('barangKondisi').value,
+        nilai: Number(document.getElementById('barangNilai').value || 0),
+      };
+      const res = id ? await supabaseClient.from('inventaris_items').update(payload).eq('id', id) : await supabaseClient.from('inventaris_items').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan barang: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('barangModal'); showToast('Barang disimpan ke Supabase.', 'success');
+    }
+
+    function openMutasiModal() {
+      const sel = document.getElementById('mutasiBarangId');
+      sel.innerHTML = appData.barang.map((b) => `<option value="${b.id}">${escapeHTML(b.kode)} — ${escapeHTML(b.nama)} (${escapeHTML(b.lokasi)})</option>`).join('');
+      document.getElementById('mutasiTanggal').value = getTodayISO();
+      openModal('mutasiModal');
+    }
+
+    async function handleSaveMutasi(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      const barang_id = document.getElementById('mutasiBarangId').value;
+      const jenis = document.getElementById('mutasiJenis').value;
+      const peminjam = document.getElementById('mutasiPeminjam').value.trim();
+      const lokasi = document.getElementById('mutasiLokasi').value.trim();
+      const jumlah = Number(document.getElementById('mutasiJumlah').value || 1);
+      const tanggal = document.getElementById('mutasiTanggal').value;
+      const payload = { tanggal, barang_id, jenis, tujuan: `${peminjam} @ ${lokasi}`, peminjam, lokasi, jumlah };
+      let ins = await supabaseClient.from('inventaris_mutasi').insert([payload]);
+      if (ins.error && /column .* does not exist/i.test(ins.error.message)) {
+        ins = await supabaseClient.from('inventaris_mutasi').insert([{ tanggal, barang_id, jenis, tujuan: `${peminjam} @ ${lokasi}`, jumlah }]);
+      }
+      if (ins.error) { showToast('Gagal mencatat mutasi: ' + ins.error.message, 'error'); return; }
+      if (jenis === 'Mutasi Ruangan') await supabaseClient.from('inventaris_items').update({ lokasi }).eq('id', barang_id);
+      await fetchAllData(); closeModal('mutasiModal'); showToast(`Notifikasi: ${jenis} berhasil dicatat (${peminjam}).`, 'success');
+    }
+
+    function openRuanganModal(id = '') {
+      const r = appData.ruangan.find((x) => x.id === id);
+      document.getElementById('ruanganEditId').value = r?.id || '';
+      document.getElementById('ruanganKode').value = r?.kode || '';
+      document.getElementById('ruanganNama').value = r?.nama || '';
+      document.getElementById('ruanganJenis').value = r?.jenis || 'Laboratorium';
+      document.getElementById('ruanganLuas').value = r?.luas || 64;
+      document.getElementById('ruanganKondisi').value = r?.kondisi || 'Baik';
+      document.getElementById('ruanganPj').value = r?.pj || '';
+      openModal('ruanganModal');
+    }
+
+    async function handleSaveRuangan(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      const id = document.getElementById('ruanganEditId').value;
+      const payload = {
+        kode: document.getElementById('ruanganKode').value.trim(),
+        nama: document.getElementById('ruanganNama').value.trim(),
+        jenis: document.getElementById('ruanganJenis').value.trim(),
+        luas: Number(document.getElementById('ruanganLuas').value || 0),
+        kondisi: document.getElementById('ruanganKondisi').value,
+        pj: document.getElementById('ruanganPj').value.trim(),
+      };
+      const res = id ? await supabaseClient.from('sarpras_ruangan').update(payload).eq('id', id) : await supabaseClient.from('sarpras_ruangan').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan ruangan: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('ruanganModal'); showToast('Ruangan disimpan ke Supabase.', 'success');
+    }
+
+    function openLahanModal(id = '') {
+      const l = appData.lahan.find((x) => x.id === id);
+      document.getElementById('lahanEditId').value = l?.id || '';
+      document.getElementById('lahanKode').value = l?.kode || '';
+      document.getElementById('lahanNama').value = l?.nama || '';
+      document.getElementById('lahanSertifikat').value = l?.sertifikat || '';
+      document.getElementById('lahanLuas').value = l?.luas || 0;
+      document.getElementById('lahanStatus').value = l?.status || 'SHM / Pemprov Jabar';
+      openModal('lahanModal');
+    }
+
+    async function handleSaveLahan(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      const id = document.getElementById('lahanEditId').value;
+      const payload = {
+        kode: document.getElementById('lahanKode').value.trim(),
+        nama: document.getElementById('lahanNama').value.trim(),
+        sertifikat: document.getElementById('lahanSertifikat').value.trim(),
+        luas: Number(document.getElementById('lahanLuas').value || 0),
+        status: document.getElementById('lahanStatus').value.trim(),
+      };
+      const res = id ? await supabaseClient.from('sarpras_lahan').update(payload).eq('id', id) : await supabaseClient.from('sarpras_lahan').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan lahan: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('lahanModal'); showToast('Lahan disimpan ke Supabase.', 'success');
+    }
+
+    function openListrikModal(id = '') {
+      const el = appData.listrik.find((x) => x.id === id);
+      document.getElementById('listrikEditId').value = el?.id || '';
+      document.getElementById('listrikKode').value = el?.kode || '';
+      document.getElementById('listrikNama').value = el?.nama || '';
+      document.getElementById('listrikKategori').value = el?.kategori || 'PLN Utama';
+      document.getElementById('listrikDaya').value = el?.daya_kva || 0;
+      document.getElementById('listrikStatus').value = el?.status || 'Aktif';
+      openModal('listrikModal');
+    }
+
+    async function handleSaveListrik(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      const id = document.getElementById('listrikEditId').value;
+      const payload = {
+        kode: document.getElementById('listrikKode').value.trim(),
+        nama: document.getElementById('listrikNama').value.trim(),
+        kategori: document.getElementById('listrikKategori').value,
+        daya_kva: Number(document.getElementById('listrikDaya').value || 0),
+        status: document.getElementById('listrikStatus').value,
+      };
+      const res = id ? await supabaseClient.from('sarpras_listrik').update(payload).eq('id', id) : await supabaseClient.from('sarpras_listrik').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan utilitas: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('listrikModal'); showToast('Utilitas disimpan ke Supabase.', 'success');
+    }
+
+    function openBastModal() {
+      selectedBastFile = null;
+      document.getElementById('bastTanggal').value = getTodayISO();
+      document.getElementById('bastFile').value = '';
+      openModal('bastModal');
+    }
+
+    function onBastFileChange(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) { showToast('Ukuran file maksimal 10 MB.', 'error'); e.target.value = ''; return; }
+      selectedBastFile = f;
+    }
+
+    async function handleSaveBast(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      if (!selectedBastFile) { showToast('Pilih file scan BAST terlebih dahulu.', 'error'); return; }
+      const nomor = document.getElementById('bastNomor').value.trim();
+      const tanggal = document.getElementById('bastTanggal').value;
+      const pihak = document.getElementById('bastPihak').value.trim();
+      const storage_path = `${Date.now()}_${selectedBastFile.name}`;
+      const up = await supabaseClient.storage.from(BAST_BUCKET).upload(storage_path, selectedBastFile);
+      if (up.error) { showToast('Gagal upload ke Storage: ' + up.error.message, 'error'); return; }
+      const pub = supabaseClient.storage.from(BAST_BUCKET).getPublicUrl(storage_path);
+      const ins = await supabaseClient.from('inventaris_bast').insert([{
+        nomor, tanggal, pihak,
+        file_name: selectedBastFile.name,
+        file_type: selectedBastFile.type || 'application/octet-stream',
+        storage_path,
+        public_url: pub?.data?.publicUrl || '',
+      }]);
+      if (ins.error) { showToast('Gagal menyimpan metadata BAST: ' + ins.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('bastModal'); showToast('Scan BAST tersimpan di Supabase.', 'success');
+    }
+
+    function previewBast(id) {
+      const bs = appData.bast.find((x) => x.id === id);
+      if (!bs) return;
+      document.getElementById('bastPreviewTitle').textContent = `${bs.nomor} — ${bs.pihak}`;
+      const body = document.getElementById('bastPreviewBody');
+      body.innerHTML = bs.file_type === 'application/pdf'
+        ? `<iframe src="${bs.public_url}" class="w-full h-full border-0"></iframe>`
+        : `<img src="${bs.public_url}" alt="Scan BAST" class="max-h-full max-w-full object-contain" />`;
+      openModal('bastPreviewModal');
+    }
+
+    function printBastTemplate() {
+      const win = window.open('', '_blank');
+      if (!win) return;
+      win.document.write(`<!DOCTYPE html><html><head><title>Form BAST SMKN Kasomalang</title><style>body{font-family:sans-serif;padding:32px;color:#111}.kop{display:flex;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:12px}.kop img{width:54px;height:54px;object-fit:cover;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #333;padding:8px;text-align:left}</style></head><body><div class="kop"><img src="${SCHOOL_LOGO_URL}" alt="Logo SMKN Kasomalang" /><div><h2 style="margin:0">BERITA ACARA SERAH TERIMA (BAST)</h2><p style="margin:4px 0 0">SMKN Kasomalang • Kontak: ${SARPRAS_EMAIL}</p></div></div><table><tr><th>No</th><th>Kode Barang</th><th>Nama Barang</th><th>Jumlah</th><th>Kondisi</th></tr><tr><td>1</td><td></td><td></td><td></td><td></td></tr></table></body></html>`);
+      win.document.close();
+      win.print();
+    }
+
+    async function deleteRecord(bucket, id) {
+      if (!supabaseClient || !currentSession) { showToast('Login Supabase Auth diperlukan.', 'error'); return; }
+      const tableMap = {
+        barang: 'inventaris_items',
+        mutasi: 'inventaris_mutasi',
+        ruangan: 'sarpras_ruangan',
+        lahan: 'sarpras_lahan',
+        listrik: 'sarpras_listrik',
+        bast: 'inventaris_bast',
+      };
+      const table = tableMap[bucket];
+      if (!table) return;
+      if (bucket === 'bast') {
+        const item = appData.bast.find((x) => x.id === id);
+        if (item?.storage_path) await supabaseClient.storage.from(BAST_BUCKET).remove([item.storage_path]);
+      }
+      const { error } = await supabaseClient.from(table).delete().eq('id', id);
+      if (error) { showToast('Gagal menghapus: ' + error.message, 'error'); return; }
+      await fetchAllData(); showToast('Data dihapus dari Supabase.', 'success');
+    }
+
+    function copySQLSchema() {
+      navigator.clipboard?.writeText(SQL_SCHEMA).catch(() => {});
+      showToast('SQL disalin.', 'success');
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg fade-in ${type === 'error' ? 'bg-rose-600 text-white' : 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    async function initApp() {
+      applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+      const pre = document.getElementById('sqlSchemaPreview');
+      if (pre) pre.textContent = SQL_SCHEMA;
+
+      const cfg = getSavedSupabaseConfig();
+      if (cfg?.url && cfg?.key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+          bindAuthListener();
+        } catch {
+          supabaseClient = null;
+        }
+      }
+      updateConnectionBadge();
+      switchTab(activeTab);
+      const hasSession = await checkExistingSession();
+      if (hasSession) await fetchAllData();
+      else renderAll();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
+```
