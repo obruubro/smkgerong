@@ -687,4 +687,1264 @@
           <div><label class="block text-xs font-semibold mb-1">Data Peminjam / PJ</label><input id="mutasiPeminjam" required placeholder="Nama peminjam / guru / kelas" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
           <div><label class="block text-xs font-semibold mb-1">Lokasi Tujuan / Penggunaan</label><input id="mutasiLokasi" required placeholder="Misal: Lab RPL 2 / Kelas X" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
         </div>
-        <div><label class="block text-xs font-semibold mb-1">Jumlah</label><input id="mutasiJumlah" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-8
+        <div><label class="block text-xs font-semibold mb-1">Jumlah</label><input id="mutasiJumlah" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('mutasiModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- RUANGAN MODAL -->
+  <div id="ruanganModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Ruangan &amp; Bangunan</h3><button onclick="closeModal('ruanganModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveRuangan(event)" class="space-y-3">
+        <input type="hidden" id="ruanganEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kode</label><input id="ruanganKode" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Luas (m²)</label><input id="ruanganLuas" type="number" min="1" value="64" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Ruangan</label><input id="ruanganNama" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Jenis</label><input id="ruanganJenis" value="Laboratorium" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Kondisi</label><select id="ruanganKondisi" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Penanggung Jawab</label><input id="ruanganPj" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('ruanganModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LAHAN MODAL -->
+  <div id="lahanModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Lahan &amp; Tanah</h3><button onclick="closeModal('lahanModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveLahan(event)" class="space-y-3">
+        <input type="hidden" id="lahanEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kode</label><input id="lahanKode" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Luas (m²)</label><input id="lahanLuas" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Persil</label><input id="lahanNama" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">No. Sertifikat</label><input id="lahanSertifikat" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Status</label><input id="lahanStatus" value="SHM / Pemprov Jabar" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('lahanModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LISTRIK MODAL -->
+  <div id="listrikModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Listrik &amp; Utilitas</h3><button onclick="closeModal('listrikModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveListrik(event)" class="space-y-3">
+        <input type="hidden" id="listrikEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">ID / Meteran</label><input id="listrikKode" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Daya (kVA)</label><input id="listrikDaya" type="number" step="0.1" min="0" value="33" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Titik</label><input id="listrikNama" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kategori</label><select id="listrikKategori" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>PLN Utama</option><option>Genset</option><option>Panel Distribusi</option><option>Air Bersih</option></select></div>
+          <div><label class="block text-xs font-semibold mb-1">Status</label><select id="listrikStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>Aktif</option><option>Siaga</option><option>Perbaikan</option></select></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('listrikModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BAST MODAL -->
+  <div id="bastModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Upload Scan BAST</h3><button onclick="closeModal('bastModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveBast(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">No. BAST</label><input id="bastNomor" required placeholder="BAST/SARPRAS/001" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input id="bastTanggal" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Pihak Penerima</label><input id="bastPihak" required placeholder="Kepala Lab RPL" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">File Scan (PDF / JPG / PNG, maks 10 MB)</label>
+          <input id="bastFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="onBastFileChange(event)" class="w-full text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('bastModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan BAST</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BAST PREVIEW MODAL -->
+  <div id="bastPreviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-3xl w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="bastPreviewTitle" class="text-base font-bold">Pratinjau BAST</h3>
+        <button onclick="closeModal('bastPreviewModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="bastPreviewBody" class="h-[65vh] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-950 flex items-center justify-center"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const SARPRAS_EMAIL = 'nekassarpras@gmail.com';
+    const SCHOOL_LOGO_URL = 'https://yt3.googleusercontent.com/ytc/AIdro_kgg-SfDNQTT4MoWjXuiwMg31STY4TUWQmAkFdXv9s8kiM=s900-c-k-c0x00ffffff-no-rj';
+    const DEFAULT_SUPABASE_URL = 'https://zfjisdynbxkbqmbjvhnu.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable__Qcml3omf-kLA-5M2D5AaQ_0m-hfom8';
+    const THEME_KEY = 'smknk_theme_v1';
+    const SUPABASE_CFG_KEY = 'smknk_supabase_cfg_v1';
+    const BAST_BUCKET = 'bast-scans';
+
+    const SQL_SCHEMA = `-- Jalankan supabase_setup_smkn_kasomalang.sql di SQL Editor proyek Anda`;
+
+    const TAB_META = {
+      dashboard: { title: 'Dashboard', subtitle: 'Ringkasan kondisi aset, KPI sarana prasarana, dan aktivitas terbaru SMKN Kasomalang.' },
+      inventaris: { title: 'Aset & Barang Bergerak', subtitle: 'Inventaris perangkat lab, meubelair, dan peralatan sekolah SMKN Kasomalang.' },
+      mutasi: { title: 'Mutasi & Peminjaman', subtitle: 'Riwayat perpindahan ruang, peminjaman, dan sinkronisasi lokasi aset.' },
+      ruangan: { title: 'Ruangan & Bangunan', subtitle: 'Pendataan ruang kelas, laboratorium RPL/TKJ, bengkel, dan kondisi fisik.' },
+      lahan: { title: 'Lahan & Sertifikat Tanah', subtitle: 'Administrasi persil, nomor sertifikat, luas area, dan status kepemilikan.' },
+      listrik: { title: 'Kelistrikan & Utilitas', subtitle: 'Pemantauan daya PLN, genset cadangan, panel distribusi, dan utilitas air.' },
+      bast: { title: 'Arsip Scan BAST', subtitle: 'Penyimpanan digital Berita Acara Serah Terima (PDF/Gambar) & cetak formulir.' },
+      audit: { title: 'Audit Log & Rekap Lokasi', subtitle: 'Rekapitulasi aset per ruangan dan jejak perubahan otomatis sistem.' },
+      sql: { title: 'Skema Basis Data', subtitle: 'Struktur tabel, kebijakan akses, dan panduan konfigurasi server.' },
+    };
+
+    let supabaseClient = null;
+    let isSupabaseMode = false;
+    let currentSession = null;
+    let activeTab = 'dashboard';
+    let selectedBastFile = null;
+    let notifications = [];
+    let unreadNotifCount = 0;
+    let appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function normalizeSupabaseUrl(url) {
+      return String(url || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+    }
+
+    function safeJsonParse(raw, fallback) {
+      try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatRupiah(val) {
+      return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+    }
+
+    function applyTheme(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      if (label) label.textContent = isDark ? 'Terang' : 'Gelap';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('appSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      sidebar.classList.toggle('-translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tabContent-${tab}`)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const isActive = b.id === `tabBtn-${tab}`;
+        b.className = `tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left ${
+          isActive
+            ? 'sidebar-item-active font-semibold'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-slate-100'
+        }`;
+      });
+      const meta = TAB_META[tab];
+      if (meta) {
+        document.getElementById('activePageTitle').textContent = meta.title;
+        document.getElementById('activePageSubtitle').textContent = meta.subtitle;
+      }
+      toggleMobileSidebar(false);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyEmailContact() {
+      navigator.clipboard?.writeText(SARPRAS_EMAIL).catch(() => {});
+      showToast(`Email ${SARPRAS_EMAIL} disalin.`, 'success');
+    }
+
+    function updateSessionUI() {
+      const badge = document.getElementById('sessionUserBadge');
+      const emailEl = document.getElementById('sessionUserEmail');
+      const logoutBtn = document.getElementById('btnLogout');
+      const loginModal = document.getElementById('loginModal');
+      const mainEl = document.getElementById('protectedMain');
+      const gateEl = document.getElementById('authGateScreen');
+      const isAuthenticated = Boolean(currentSession?.email && isSupabaseMode);
+
+      if (isAuthenticated) {
+        emailEl.textContent = currentSession.email;
+        badge?.classList.remove('hidden'); badge?.classList.add('inline-flex');
+        logoutBtn?.classList.remove('hidden'); logoutBtn?.classList.add('inline-flex');
+        loginModal?.classList.add('hidden'); loginModal?.classList.remove('flex');
+        mainEl?.classList.remove('hidden');
+        mainEl?.removeAttribute('aria-hidden');
+        gateEl?.classList.add('hidden');
+      } else {
+        badge?.classList.add('hidden'); badge?.classList.remove('inline-flex');
+        logoutBtn?.classList.add('hidden'); logoutBtn?.classList.remove('inline-flex');
+        mainEl?.classList.add('hidden');
+        mainEl?.setAttribute('aria-hidden', 'true');
+        gateEl?.classList.remove('hidden');
+        loginModal?.classList.remove('hidden'); loginModal?.classList.add('flex');
+      }
+    }
+
+    function openLoginGate() {
+      document.getElementById('loginErrorMsg')?.classList.add('hidden');
+      const loginModal = document.getElementById('loginModal');
+      loginModal?.classList.remove('hidden');
+      loginModal?.classList.add('flex');
+    }
+
+    function requireAuth(actionLabel = 'melakukan aksi ini') {
+      if (!supabaseClient || !currentSession?.email || !isSupabaseMode) {
+        showToast(`Akses ditolak: silakan login terlebih dahulu untuk ${actionLabel}.`, 'error');
+        openLoginGate();
+        return false;
+      }
+      return true;
+    }
+
+    function showLoginError(msg) {
+      const el = document.getElementById('loginErrorMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function checkExistingSession() {
+      if (!supabaseClient) {
+        currentSession = null;
+        isSupabaseMode = false;
+        updateConnectionBadge();
+        updateSessionUI();
+        return false;
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data?.session?.user) {
+          currentSession = { email: data.session.user.email || SARPRAS_EMAIL };
+          isSupabaseMode = true;
+          updateConnectionBadge();
+          updateSessionUI();
+          return true;
+        }
+      } catch {}
+      currentSession = null;
+      isSupabaseMode = false;
+      updateConnectionBadge();
+      updateSessionUI();
+      return false;
+    }
+
+    function bindAuthListener() {
+      if (!supabaseClient?.auth?.onAuthStateChange) return;
+      supabaseClient.auth.onAuthStateChange(async (event, session) => {
+        if (event === 'SIGNED_OUT' || !session?.user) {
+          currentSession = null;
+          isSupabaseMode = false;
+          appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+          updateConnectionBadge();
+          updateSessionUI();
+          renderAll();
+          return;
+        }
+        currentSession = { email: session.user.email || SARPRAS_EMAIL };
+        isSupabaseMode = true;
+        updateConnectionBadge();
+        updateSessionUI();
+        await fetchAllData();
+      });
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail')?.value.trim() || '';
+      const password = document.getElementById('loginPassword')?.value || '';
+      document.getElementById('loginErrorMsg')?.classList.add('hidden');
+      if (!email || !password) { showLoginError('Email dan password wajib diisi.'); return; }
+      if (!window.supabase) { showLoginError('SDK gagal dimuat.'); return; }
+      if (!supabaseClient) {
+        const cfg = getSavedSupabaseConfig();
+        supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+        bindAuthListener();
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error || !data?.session?.user) {
+          currentSession = null;
+          isSupabaseMode = false;
+          updateConnectionBadge();
+          updateSessionUI();
+          showLoginError('Login gagal: ' + (error?.message || 'Email atau password tidak valid.'));
+          return;
+        }
+        currentSession = { email: data.user.email || email };
+        isSupabaseMode = true;
+        updateConnectionBadge();
+        updateSessionUI();
+        await fetchAllData();
+        showToast(`Masuk sebagai ${currentSession.email}`, 'success');
+      } catch (err) {
+        showLoginError(err.message);
+      }
+    }
+
+    async function handleLogout() {
+      if (supabaseClient) {
+        try { await supabaseClient.auth.signOut(); } catch {}
+      }
+      currentSession = null;
+      isSupabaseMode = false;
+      updateConnectionBadge();
+      appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+      renderAll();
+      updateSessionUI();
+      showToast('Sesi berakhir.', 'success');
+    }
+
+    function getSavedSupabaseConfig() {
+      const saved = safeJsonParse(localStorage.getItem(SUPABASE_CFG_KEY), null);
+      if (saved?.url && saved?.key) return { url: normalizeSupabaseUrl(saved.url), key: String(saved.key).trim() };
+      return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_KEY };
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connectionBadge');
+      if (!badge) return;
+      badge.innerHTML = isSupabaseMode
+        ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Terhubung'
+        : '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Offline';
+    }
+
+    async function fetchAllData() {
+      if (!supabaseClient || !currentSession) {
+        isSupabaseMode = false;
+        updateConnectionBadge();
+        appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+        renderAll();
+        return;
+      }
+      try {
+        const [b, m, r, l, el, bs] = await Promise.all([
+          supabaseClient.from('inventaris_items').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('inventaris_mutasi').select('*').order('tanggal', { ascending: false }),
+          supabaseClient.from('sarpras_ruangan').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('sarpras_lahan').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('sarpras_listrik').select('*').order('kode', { ascending: true }),
+          supabaseClient.from('inventaris_bast').select('*').order('tanggal', { ascending: false }),
+        ]);
+        const err = b.error || m.error || r.error || l.error || el.error || bs.error;
+        if (err) throw new Error(err.message);
+        isSupabaseMode = true;
+        updateConnectionBadge();
+        appData = {
+          ...appData,
+          barang: b.data || [],
+          mutasi: m.data || [],
+          ruangan: r.data || [],
+          lahan: l.data || [],
+          listrik: el.data || [],
+          bast: bs.data || [],
+        };
+        await refreshAuditAndRekap(true);
+        renderAll();
+      } catch (err) {
+        isSupabaseMode = false;
+        updateConnectionBadge();
+        showToast('Gagal memuat data server: ' + err.message, 'error');
+        renderAll();
+      }
+    }
+
+    async function refreshAuditAndRekap(silent = false) {
+      if (!supabaseClient || !currentSession) {
+        appData.rekapLokasi = [];
+        appData.auditLogs = [];
+        renderAuditAndRekap();
+        return;
+      }
+      try {
+        const [rpcRes, logRes] = await Promise.all([
+          supabaseClient.rpc('fn_rekap_inventaris_lokasi'),
+          supabaseClient.from('sarpras_audit_log').select('*').order('created_at', { ascending: false }).limit(30),
+        ]);
+        if (rpcRes.error) throw new Error(rpcRes.error.message);
+        if (logRes.error) throw new Error(logRes.error.message);
+        appData.rekapLokasi = Array.isArray(rpcRes.data) ? rpcRes.data : [];
+        appData.auditLogs = Array.isArray(logRes.data) ? logRes.data : [];
+        renderAuditAndRekap();
+        if (!silent) showToast('Audit log & rekap lokasi diperbarui.', 'success');
+      } catch (err) {
+        if (!silent) showToast('Gagal memuat rekap/audit log: ' + err.message, 'error');
+      }
+    }
+
+    function openSupabaseModal() {
+      const cfg = getSavedSupabaseConfig();
+      document.getElementById('inputSupabaseUrl').value = cfg?.url || DEFAULT_SUPABASE_URL;
+      document.getElementById('inputSupabaseKey').value = cfg?.key || DEFAULT_SUPABASE_KEY;
+      document.getElementById('supabaseStatusMsg')?.classList.add('hidden');
+      openModal('supabaseModal');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeSupabaseModal() { closeModal('supabaseModal'); }
+
+    async function testSupabaseConnection() {
+      const url = normalizeSupabaseUrl(document.getElementById('inputSupabaseUrl').value);
+      const key = document.getElementById('inputSupabaseKey').value.trim();
+      const msg = document.getElementById('supabaseStatusMsg');
+      msg.classList.remove('hidden');
+      try {
+        const c = window.supabase.createClient(url, key);
+        const { data: sess } = await c.auth.getSession();
+        if (!sess?.session) {
+          msg.className = 'text-xs rounded-xl p-3 bg-amber-50 text-amber-800';
+          msg.textContent = 'Server terdeteksi, tetapi sesi login belum aktif. Silakan masuk terlebih dahulu.';
+          return;
+        }
+        const { error } = await c.from('inventaris_items').select('id').limit(1);
+        if (error) throw error;
+        msg.className = 'text-xs rounded-xl p-3 bg-emerald-50 text-emerald-700';
+        msg.textContent = 'Koneksi dan sesi petugas berhasil diverifikasi.';
+      } catch (e) {
+        msg.className = 'text-xs rounded-xl p-3 bg-rose-50 text-rose-700';
+        msg.textContent = 'Gagal: ' + e.message;
+      }
+    }
+
+    async function saveSupabaseConfig() {
+      const url = normalizeSupabaseUrl(document.getElementById('inputSupabaseUrl').value);
+      const key = document.getElementById('inputSupabaseKey').value.trim();
+      if (!url || !key) return;
+      localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url, key }));
+      supabaseClient = window.supabase.createClient(url, key);
+      bindAuthListener();
+      await checkExistingSession();
+      if (!currentSession) {
+        closeSupabaseModal();
+        openLoginGate();
+        showToast('Konfigurasi server tersimpan. Silakan login.', 'success');
+        return;
+      }
+      await fetchAllData();
+      closeSupabaseModal();
+      showToast(isSupabaseMode ? 'Terhubung ke server.' : 'Koneksi gagal, periksa konfigurasi.', isSupabaseMode ? 'success' : 'error');
+    }
+
+    function renderKPI() {
+      const totalUnit = appData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBaik = appData.barang.filter((x) => x.kondisi === 'Baik').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const luasLahan = appData.lahan.reduce((s, x) => s + Number(x.luas || 0), 0);
+      const dayaListrik = appData.listrik.reduce((s, x) => s + Number(x.daya_kva || 0), 0);
+      const nilaiAset = appData.barang.reduce((s, x) => s + Number(x.nilai || 0), 0);
+      document.getElementById('kpiTotalItem').textContent = totalUnit;
+      document.getElementById('kpiUnitBaik').textContent = unitBaik;
+      document.getElementById('kpiTotalRuangan').textContent = appData.ruangan.length;
+      document.getElementById('kpiLuasLahan').textContent = `${luasLahan.toLocaleString('id-ID')} m²`;
+      document.getElementById('kpiDayaListrik').textContent = `${dayaListrik} kVA`;
+      document.getElementById('kpiNilaiAset').textContent = formatRupiah(nilaiAset);
+      document.getElementById('kpiTotalBast').textContent = `${appData.bast.length} scan`;
+    }
+
+    function renderDashboardUpdates() {
+      const unitBaik = appData.barang.filter((x) => x.kondisi === 'Baik').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitRingan = appData.barang.filter((x) => x.kondisi === 'Rusak Ringan').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBerat = appData.barang.filter((x) => x.kondisi === 'Rusak Berat').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const totalPinjam = appData.mutasi.filter((m) => m.jenis === 'Peminjaman').length;
+
+      const elBaik = document.getElementById('dashUnitBaik');
+      if (elBaik) elBaik.textContent = `${unitBaik} unit`;
+      const elRingan = document.getElementById('dashUnitRusakRingan');
+      if (elRingan) elRingan.textContent = `${unitRingan} unit`;
+      const elBerat = document.getElementById('dashUnitRusakBerat');
+      if (elBerat) elBerat.textContent = `${unitBerat} unit`;
+      const elPinjam = document.getElementById('dashTotalPinjam');
+      if (elPinjam) elPinjam.textContent = `${totalPinjam}`;
+      const elSync = document.getElementById('dashboardLastSync');
+      if (elSync) elSync.textContent = `Update: ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`;
+
+      const mutasiEl = document.getElementById('dashRecentMutasi');
+      if (mutasiEl) {
+        const recent = appData.mutasi.slice(0, 4);
+        mutasiEl.innerHTML = recent.length ? recent.map((m) => {
+          const b = appData.barang.find((x) => x.id === m.barang_id);
+          const peminjam = m.peminjam || m.tujuan || '-';
+          const lokasi = m.lokasi || (b?.lokasi || '-');
+          return `<div class="p-2 rounded-lg bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-slate-800">
+            <p class="font-semibold text-slate-800 dark:text-slate-100 truncate">${b ? escapeHTML(b.nama) : 'Barang'} (${m.jumlah})</p>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHTML(m.jenis)} • ${escapeHTML(peminjam)} • ${escapeHTML(lokasi)}</p>
+          </div>`;
+        }).join('') : `<p class="text-slate-500">Belum ada aktivitas peminjaman/mutasi.</p>`;
+      }
+
+      const auditEl = document.getElementById('dashRecentAudit');
+      if (auditEl) {
+        const logs = (appData.auditLogs || []).slice(0, 4);
+        auditEl.innerHTML = logs.length ? logs.map((l) => `
+          <div class="p-2 rounded-lg bg-white dark:bg-[#151c24] border border-slate-200/80 dark:border-slate-800">
+            <p class="font-semibold text-slate-800 dark:text-slate-100">${escapeHTML(l.aksi)} — <span class="font-mono font-normal">${escapeHTML(l.tabel)}</span></p>
+            <p class="text-[11px] text-slate-500 truncate">${escapeHTML(l.actor_email || SARPRAS_EMAIL)} • ${escapeHTML(String(l.created_at || '').replace('T', ' ').slice(0, 16))}</p>
+          </div>`).join('') : `<p class="text-slate-500">Belum ada log perubahan sistem.</p>`;
+      }
+    }
+
+    function buildNotifications() {
+      const list = [];
+      appData.barang
+        .filter((b) => b.kondisi === 'Rusak Berat' || b.kondisi === 'Rusak Ringan')
+        .slice(0, 5)
+        .forEach((b) => {
+          list.push({
+            id: `cond-${b.id}`,
+            title: `${b.kondisi}: ${b.nama}`,
+            desc: `Lokasi ${b.lokasi} (${b.jumlah} unit)`,
+            type: b.kondisi === 'Rusak Berat' ? 'error' : 'warning',
+          });
+        });
+      appData.mutasi
+        .filter((m) => m.jenis === 'Peminjaman')
+        .slice(0, 5)
+        .forEach((m) => {
+          const b = appData.barang.find((x) => x.id === m.barang_id);
+          list.push({
+            id: `pinjam-${m.id}`,
+            title: `Peminjaman: ${b ? b.nama : 'Barang'}`,
+            desc: `Peminjam: ${m.peminjam || m.tujuan || '-'} • Lokasi: ${m.lokasi || '-'}`,
+            type: 'info',
+          });
+        });
+      notifications = list;
+      unreadNotifCount = list.length;
+      renderNotifications();
+    }
+
+    function renderNotifications() {
+      const badge = document.getElementById('notifBadge');
+      const listEl = document.getElementById('notifList');
+      if (badge) {
+        badge.textContent = unreadNotifCount > 9 ? '9+' : String(unreadNotifCount);
+        badge.classList.toggle('hidden', unreadNotifCount === 0);
+      }
+      if (!listEl) return;
+      listEl.innerHTML = notifications.length ? notifications.map((n) => `
+        <div class="px-4 py-3 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+          <p class="font-semibold ${n.type === 'error' ? 'text-rose-600 dark:text-rose-400' : n.type === 'warning' ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-slate-100'}">${escapeHTML(n.title)}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(n.desc)}</p>
+        </div>`).join('') : `<div class="px-4 py-6 text-center text-xs text-slate-500">Tidak ada notifikasi baru.</div>`;
+    }
+
+    function toggleNotifPanel() {
+      document.getElementById('notifPanel')?.classList.toggle('hidden');
+    }
+
+    function markAllNotifsRead() {
+      unreadNotifCount = 0;
+      renderNotifications();
+      document.getElementById('notifPanel')?.classList.add('hidden');
+      showToast('Semua notifikasi ditandai dibaca.', 'success');
+    }
+
+    function renderTabelBarang() {
+      const q = (document.getElementById('filterBarangCari')?.value || '').trim().toLowerCase();
+      const cond = document.getElementById('filterBarangKondisi')?.value || '';
+      const rows = appData.barang.filter((b) => (!q || b.kode.toLowerCase().includes(q) || b.nama.toLowerCase().includes(q)) && (!cond || b.kondisi === cond));
+      document.getElementById('tbodyBarang').innerHTML = rows.length ? rows.map((b) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(b.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(b.nama)}</td>
+          <td class="py-3 px-4 text-slate-500">${escapeHTML(b.lokasi)}</td>
+          <td class="py-3 px-4 text-center font-semibold">${b.jumlah}</td>
+          <td class="py-3 px-4">${escapeHTML(b.kondisi)}</td>
+          <td class="py-3 px-4 text-right">${formatRupiah(b.nilai)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openBarangModal('${b.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('barang','${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada data barang.</td></tr>`;
+    }
+
+    function renderTabelMutasi() {
+      document.getElementById('tbodyMutasi').innerHTML = appData.mutasi.length ? appData.mutasi.map((m) => {
+        const b = appData.barang.find((x) => x.id === m.barang_id);
+        const peminjam = m.peminjam || m.tujuan || '-';
+        const lokasi = m.lokasi || (m.jenis === 'Mutasi Ruangan' ? m.tujuan : (b?.lokasi || '-'));
+        return `<tr>
+          <td class="py-3 px-4 text-xs">${escapeHTML(m.tanggal)}</td>
+          <td class="py-3 px-4 font-semibold">${b ? escapeHTML(b.nama) : '-'}</td>
+          <td class="py-3 px-4">${escapeHTML(m.jenis)}</td>
+          <td class="py-3 px-4">${escapeHTML(peminjam)}</td>
+          <td class="py-3 px-4 text-slate-500">${escapeHTML(lokasi)}</td>
+          <td class="py-3 px-4 text-center">${m.jumlah}</td>
+          <td class="py-3 px-4 text-center"><button onclick="deleteRecord('mutasi','${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button></td>
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada mutasi atau peminjaman.</td></tr>`;
+    }
+
+    function renderTabelRuangan() {
+      document.getElementById('tbodyRuangan').innerHTML = appData.ruangan.length ? appData.ruangan.map((r) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(r.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(r.nama)}</td>
+          <td class="py-3 px-4">${escapeHTML(r.jenis)}</td>
+          <td class="py-3 px-4 text-center">${r.luas}</td>
+          <td class="py-3 px-4">${escapeHTML(r.kondisi)}</td>
+          <td class="py-3 px-4">${escapeHTML(r.pj)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openRuanganModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('ruangan','${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada ruangan.</td></tr>`;
+    }
+
+    function renderTabelLahan() {
+      document.getElementById('tbodyLahan').innerHTML = appData.lahan.length ? appData.lahan.map((l) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(l.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(l.nama)}</td>
+          <td class="py-3 px-4">${escapeHTML(l.sertifikat)}</td>
+          <td class="py-3 px-4 text-center">${Number(l.luas).toLocaleString('id-ID')}</td>
+          <td class="py-3 px-4">${escapeHTML(l.status)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openLahanModal('${l.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('lahan','${l.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-500">Belum ada data lahan.</td></tr>`;
+    }
+
+    function renderTabelListrik() {
+      document.getElementById('tbodyListrik').innerHTML = appData.listrik.length ? appData.listrik.map((el) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(el.kode)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(el.nama)}</td>
+          <td class="py-3 px-4">${escapeHTML(el.kategori)}</td>
+          <td class="py-3 px-4 text-center font-semibold">${el.daya_kva}</td>
+          <td class="py-3 px-4">${escapeHTML(el.status)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openListrikModal('${el.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deleteRecord('listrik','${el.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="6" class="py-8 text-center text-slate-500">Belum ada data listrik &amp; utilitas.</td></tr>`;
+    }
+
+    function renderTabelBast() {
+      const q = (document.getElementById('filterBastCari')?.value || '').trim().toLowerCase();
+      const rows = appData.bast.filter((b) => !q || b.nomor.toLowerCase().includes(q) || b.pihak.toLowerCase().includes(q));
+      document.getElementById('tbodyBast').innerHTML = rows.length ? rows.map((b) => `
+        <tr>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(b.nomor)}</td>
+          <td class="py-3 px-4 text-xs">${escapeHTML(b.tanggal)}</td>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(b.pihak)}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${escapeHTML(b.file_name)}</td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="previewBast('${b.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Lihat</button>
+            <button onclick="deleteRecord('bast','${b.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada arsip scan BAST.</td></tr>`;
+    }
+
+    function renderAuditAndRekap() {
+      const rekapBody = document.getElementById('tbodyRekapLokasi');
+      if (rekapBody) {
+        const rows = appData.rekapLokasi || [];
+        rekapBody.innerHTML = rows.length ? rows.map((r) => `
+          <tr>
+            <td class="py-3 px-4 font-semibold">${escapeHTML(r.lokasi)}</td>
+            <td class="py-3 px-4 text-center">${r.total_item}</td>
+            <td class="py-3 px-4 text-center font-semibold">${r.total_unit}</td>
+            <td class="py-3 px-4 text-center text-emerald-600 dark:text-emerald-400 font-semibold">${r.unit_baik}</td>
+            <td class="py-3 px-4 text-center text-amber-600 dark:text-amber-400">${r.unit_rusak_ringan}</td>
+            <td class="py-3 px-4 text-center text-rose-600 dark:text-rose-400">${r.unit_rusak_berat}</td>
+            <td class="py-3 px-4 text-right">${formatRupiah(r.total_nilai)}</td>
+          </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada rekap lokasi.</td></tr>`;
+      }
+
+      const logBody = document.getElementById('tbodyAuditLog');
+      if (logBody) {
+        const q = (document.getElementById('filterAuditCari')?.value || '').trim().toLowerCase();
+        const logs = (appData.auditLogs || []).filter((l) => {
+          if (!q) return true;
+          return (
+            String(l.tabel || '').toLowerCase().includes(q) ||
+            String(l.aksi || '').toLowerCase().includes(q) ||
+            String(l.actor_email || '').toLowerCase().includes(q) ||
+            String(l.record_id || '').toLowerCase().includes(q)
+          );
+        });
+        logBody.innerHTML = logs.length ? logs.map((l) => `
+          <tr>
+            <td class="py-3 px-4 text-xs font-mono text-slate-500">${escapeHTML(String(l.created_at || '').replace('T', ' ').slice(0, 19))}</td>
+            <td class="py-3 px-4 font-mono text-xs">${escapeHTML(l.tabel)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800">${escapeHTML(l.aksi)}</span></td>
+            <td class="py-3 px-4 text-xs">${escapeHTML(l.actor_email || SARPRAS_EMAIL)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-500">${escapeHTML(l.record_id || '-')}</td>
+          </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada audit log.</td></tr>`;
+      }
+    }
+
+    function downloadCSVFile(filename, headers, rows) {
+      const lines = [headers.join(','), ...rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+
+    function exportRekapLokasiCSV() {
+      if (!requireAuth('mengunduh CSV Rekap Lokasi')) return;
+      const rows = (appData.rekapLokasi || []).map((r) => [r.lokasi, r.total_item, r.total_unit, r.unit_baik, r.unit_rusak_ringan, r.unit_rusak_berat, r.total_nilai]);
+      downloadCSVFile(`rekap_lokasi_sarpras_${getTodayISO()}.csv`, ['Lokasi', 'Total_Item', 'Total_Unit', 'Unit_Baik', 'Rusak_Ringan', 'Rusak_Berat', 'Total_Nilai'], rows);
+      showToast('CSV Rekap Lokasi diunduh.', 'success');
+    }
+
+    function exportAuditLogCSV() {
+      if (!requireAuth('mengunduh CSV Audit Log')) return;
+      const rows = (appData.auditLogs || []).map((l) => [l.created_at, l.tabel, l.aksi, l.actor_email || SARPRAS_EMAIL, l.record_id || '']);
+      downloadCSVFile(`audit_log_sarpras_${getTodayISO()}.csv`, ['Waktu', 'Tabel', 'Aksi', 'Operator', 'Record_ID'], rows);
+      showToast('CSV Audit Log diunduh.', 'success');
+    }
+
+    function exportInventarisCSV() {
+      if (!requireAuth('mengunduh CSV Inventaris')) return;
+      const rows = appData.barang.map((b) => [b.kode, b.nama, b.lokasi, b.jumlah, b.kondisi, b.nilai]);
+      downloadCSVFile(`inventaris_smkn_kasomalang_${getTodayISO()}.csv`, ['Kode', 'Nama', 'Lokasi', 'Jumlah', 'Kondisi', 'Nilai'], rows);
+      showToast('CSV diunduh.', 'success');
+    }
+
+    function renderAll() {
+      renderKPI(); renderDashboardUpdates(); buildNotifications(); renderTabelBarang(); renderTabelMutasi(); renderTabelRuangan(); renderTabelLahan(); renderTabelListrik(); renderTabelBast(); renderAuditAndRekap();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m?.classList.remove('hidden'); m?.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m?.classList.add('hidden'); m?.classList.remove('flex'); }
+
+    function openBarangModal(id = '') {
+      const item = appData.barang.find((x) => x.id === id);
+      document.getElementById('barangEditId').value = item?.id || '';
+      document.getElementById('barangKode').value = item?.kode || '';
+      document.getElementById('barangNama').value = item?.nama || '';
+      document.getElementById('barangLokasi').value = item?.lokasi || '';
+      document.getElementById('barangJumlah').value = item?.jumlah || 1;
+      document.getElementById('barangKondisi').value = item?.kondisi || 'Baik';
+      document.getElementById('barangNilai').value = item?.nilai || 0;
+      openModal('barangModal');
+    }
+
+    async function handleSaveBarang(e) {
+      e.preventDefault();
+      if (!requireAuth('menyimpan barang')) return;
+      const id = document.getElementById('barangEditId').value;
+      const payload = {
+        kode: document.getElementById('barangKode').value.trim(),
+        nama: document.getElementById('barangNama').value.trim(),
+        lokasi: document.getElementById('barangLokasi').value.trim(),
+        jumlah: Number(document.getElementById('barangJumlah').value || 1),
+        kondisi: document.getElementById('barangKondisi').value,
+        nilai: Number(document.getElementById('barangNilai').value || 0),
+      };
+      const res = id ? await supabaseClient.from('inventaris_items').update(payload).eq('id', id) : await supabaseClient.from('inventaris_items').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan barang: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('barangModal'); showToast('Barang disimpan.', 'success');
+    }
+
+    function openMutasiModal() {
+      const sel = document.getElementById('mutasiBarangId');
+      sel.innerHTML = appData.barang.map((b) => `<option value="${b.id}">${escapeHTML(b.kode)} — ${escapeHTML(b.nama)} (${escapeHTML(b.lokasi)})</option>`).join('');
+      document.getElementById('mutasiTanggal').value = getTodayISO();
+      openModal('mutasiModal');
+    }
+
+    async function handleSaveMutasi(e) {
+      e.preventDefault();
+      if (!requireAuth('mencatat mutasi')) return;
+      const barang_id = document.getElementById('mutasiBarangId').value;
+      const jenis = document.getElementById('mutasiJenis').value;
+      const peminjam = document.getElementById('mutasiPeminjam').value.trim();
+      const lokasi = document.getElementById('mutasiLokasi').value.trim();
+      const jumlah = Number(document.getElementById('mutasiJumlah').value || 1);
+      const tanggal = document.getElementById('mutasiTanggal').value;
+      const payload = { tanggal, barang_id, jenis, tujuan: `${peminjam} @ ${lokasi}`, peminjam, lokasi, jumlah };
+      let ins = await supabaseClient.from('inventaris_mutasi').insert([payload]);
+      if (ins.error && /column .* does not exist/i.test(ins.error.message)) {
+        ins = await supabaseClient.from('inventaris_mutasi').insert([{ tanggal, barang_id, jenis, tujuan: `${peminjam} @ ${lokasi}`, jumlah }]);
+      }
+      if (ins.error) { showToast('Gagal mencatat mutasi: ' + ins.error.message, 'error'); return; }
+      if (jenis === 'Mutasi Ruangan') await supabaseClient.from('inventaris_items').update({ lokasi }).eq('id', barang_id);
+      await fetchAllData(); closeModal('mutasiModal'); showToast(`Notifikasi: ${jenis} berhasil dicatat (${peminjam}).`, 'success');
+    }
+
+    function openRuanganModal(id = '') {
+      const r = appData.ruangan.find((x) => x.id === id);
+      document.getElementById('ruanganEditId').value = r?.id || '';
+      document.getElementById('ruanganKode').value = r?.kode || '';
+      document.getElementById('ruanganNama').value = r?.nama || '';
+      document.getElementById('ruanganJenis').value = r?.jenis || 'Laboratorium';
+      document.getElementById('ruanganLuas').value = r?.luas || 64;
+      document.getElementById('ruanganKondisi').value = r?.kondisi || 'Baik';
+      document.getElementById('ruanganPj').value = r?.pj || '';
+      openModal('ruanganModal');
+    }
+
+    async function handleSaveRuangan(e) {
+      e.preventDefault();
+      if (!requireAuth('menyimpan ruangan')) return;
+      const id = document.getElementById('ruanganEditId').value;
+      const payload = {
+        kode: document.getElementById('ruanganKode').value.trim(),
+        nama: document.getElementById('ruanganNama').value.trim(),
+        jenis: document.getElementById('ruanganJenis').value.trim(),
+        luas: Number(document.getElementById('ruanganLuas').value || 0),
+        kondisi: document.getElementById('ruanganKondisi').value,
+        pj: document.getElementById('ruanganPj').value.trim(),
+      };
+      const res = id ? await supabaseClient.from('sarpras_ruangan').update(payload).eq('id', id) : await supabaseClient.from('sarpras_ruangan').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan ruangan: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('ruanganModal'); showToast('Ruangan disimpan.', 'success');
+    }
+
+    function openLahanModal(id = '') {
+      const l = appData.lahan.find((x) => x.id === id);
+      document.getElementById('lahanEditId').value = l?.id || '';
+      document.getElementById('lahanKode').value = l?.kode || '';
+      document.getElementById('lahanNama').value = l?.nama || '';
+      document.getElementById('lahanSertifikat').value = l?.sertifikat || '';
+      document.getElementById('lahanLuas').value = l?.luas || 0;
+      document.getElementById('lahanStatus').value = l?.status || 'SHM / Pemprov Jabar';
+      openModal('lahanModal');
+    }
+
+    async function handleSaveLahan(e) {
+      e.preventDefault();
+      if (!requireAuth('menyimpan lahan')) return;
+      const id = document.getElementById('lahanEditId').value;
+      const payload = {
+        kode: document.getElementById('lahanKode').value.trim(),
+        nama: document.getElementById('lahanNama').value.trim(),
+        sertifikat: document.getElementById('lahanSertifikat').value.trim(),
+        luas: Number(document.getElementById('lahanLuas').value || 0),
+        status: document.getElementById('lahanStatus').value.trim(),
+      };
+      const res = id ? await supabaseClient.from('sarpras_lahan').update(payload).eq('id', id) : await supabaseClient.from('sarpras_lahan').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan lahan: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('lahanModal'); showToast('Lahan disimpan.', 'success');
+    }
+
+    function openListrikModal(id = '') {
+      const el = appData.listrik.find((x) => x.id === id);
+      document.getElementById('listrikEditId').value = el?.id || '';
+      document.getElementById('listrikKode').value = el?.kode || '';
+      document.getElementById('listrikNama').value = el?.nama || '';
+      document.getElementById('listrikKategori').value = el?.kategori || 'PLN Utama';
+      document.getElementById('listrikDaya').value = el?.daya_kva || 0;
+      document.getElementById('listrikStatus').value = el?.status || 'Aktif';
+      openModal('listrikModal');
+    }
+
+    async function handleSaveListrik(e) {
+      e.preventDefault();
+      if (!requireAuth('menyimpan utilitas')) return;
+      const id = document.getElementById('listrikEditId').value;
+      const payload = {
+        kode: document.getElementById('listrikKode').value.trim(),
+        nama: document.getElementById('listrikNama').value.trim(),
+        kategori: document.getElementById('listrikKategori').value,
+        daya_kva: Number(document.getElementById('listrikDaya').value || 0),
+        status: document.getElementById('listrikStatus').value,
+      };
+      const res = id ? await supabaseClient.from('sarpras_listrik').update(payload).eq('id', id) : await supabaseClient.from('sarpras_listrik').insert([payload]);
+      if (res.error) { showToast('Gagal menyimpan utilitas: ' + res.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('listrikModal'); showToast('Utilitas disimpan.', 'success');
+    }
+
+    function openBastModal() {
+      selectedBastFile = null;
+      document.getElementById('bastTanggal').value = getTodayISO();
+      document.getElementById('bastFile').value = '';
+      openModal('bastModal');
+    }
+
+    function onBastFileChange(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      if (f.size > 10 * 1024 * 1024) { showToast('Ukuran file maksimal 10 MB.', 'error'); e.target.value = ''; return; }
+      selectedBastFile = f;
+    }
+
+    async function handleSaveBast(e) {
+      e.preventDefault();
+      if (!requireAuth('mengunggah BAST')) return;
+      if (!selectedBastFile) { showToast('Pilih file scan BAST terlebih dahulu.', 'error'); return; }
+      const nomor = document.getElementById('bastNomor').value.trim();
+      const tanggal = document.getElementById('bastTanggal').value;
+      const pihak = document.getElementById('bastPihak').value.trim();
+      const storage_path = `${Date.now()}_${selectedBastFile.name}`;
+      const up = await supabaseClient.storage.from(BAST_BUCKET).upload(storage_path, selectedBastFile);
+      if (up.error) { showToast('Gagal upload ke Storage: ' + up.error.message, 'error'); return; }
+      const pub = supabaseClient.storage.from(BAST_BUCKET).getPublicUrl(storage_path);
+      const ins = await supabaseClient.from('inventaris_bast').insert([{
+        nomor, tanggal, pihak,
+        file_name: selectedBastFile.name,
+        file_type: selectedBastFile.type || 'application/octet-stream',
+        storage_path,
+        public_url: pub?.data?.publicUrl || '',
+      }]);
+      if (ins.error) { showToast('Gagal menyimpan metadata BAST: ' + ins.error.message, 'error'); return; }
+      await fetchAllData(); closeModal('bastModal'); showToast('Scan BAST tersimpan.', 'success');
+    }
+
+    function previewBast(id) {
+      const bs = appData.bast.find((x) => x.id === id);
+      if (!bs) return;
+      document.getElementById('bastPreviewTitle').textContent = `${bs.nomor} — ${bs.pihak}`;
+      const body = document.getElementById('bastPreviewBody');
+      body.innerHTML = bs.file_type === 'application/pdf'
+        ? `<iframe src="${bs.public_url}" class="w-full h-full border-0"></iframe>`
+        : `<img src="${bs.public_url}" alt="Scan BAST" class="max-h-full max-w-full object-contain" />`;
+      openModal('bastPreviewModal');
+    }
+
+    function printBastTemplate() {
+      const win = window.open('', '_blank');
+      if (!win) return;
+      win.document.write(`<!DOCTYPE html><html><head><title>Form BAST SMKN Kasomalang</title><style>body{font-family:sans-serif;padding:32px;color:#111}.kop{display:flex;align-items:center;gap:14px;border-bottom:2px solid #111;padding-bottom:12px}.kop img{width:54px;height:54px;object-fit:cover;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #333;padding:8px;text-align:left}</style></head><body><div class="kop"><img src="${SCHOOL_LOGO_URL}" alt="Logo SMKN Kasomalang" /><div><h2 style="margin:0">BERITA ACARA SERAH TERIMA (BAST)</h2><p style="margin:4px 0 0">SMKN Kasomalang • Kontak: ${SARPRAS_EMAIL}</p></div></div><table><tr><th>No</th><th>Kode Barang</th><th>Nama Barang</th><th>Jumlah</th><th>Kondisi</th></tr><tr><td>1</td><td></td><td></td><td></td><td></td></tr></table></body></html>`);
+      win.document.close();
+      win.print();
+    }
+
+    function printLaporanResmi() {
+      if (!requireAuth('mencetak laporan resmi')) return;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak laporan.', 'error');
+        return;
+      }
+
+      const todayStr = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const totalUnit = appData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBaik = appData.barang.filter((x) => x.kondisi === 'Baik').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitRingan = appData.barang.filter((x) => x.kondisi === 'Rusak Ringan').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBerat = appData.barang.filter((x) => x.kondisi === 'Rusak Berat').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const luasLahan = appData.lahan.reduce((s, x) => s + Number(x.luas || 0), 0);
+      const dayaListrik = appData.listrik.reduce((s, x) => s + Number(x.daya_kva || 0), 0);
+      const nilaiAset = appData.barang.reduce((s, x) => s + Number(x.nilai || 0), 0);
+
+      const rowsBarang = appData.barang.length
+        ? appData.barang.map((b, i) => `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td class="mono">${escapeHTML(b.kode)}</td>
+            <td>${escapeHTML(b.nama)}</td>
+            <td>${escapeHTML(b.lokasi)}</td>
+            <td class="center">${b.jumlah}</td>
+            <td class="center">${escapeHTML(b.kondisi)}</td>
+            <td class="right">${formatRupiah(b.nilai)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="7" class="center">Tidak ada data barang.</td></tr>`;
+
+      const rowsRekap = (appData.rekapLokasi || []).length
+        ? appData.rekapLokasi.map((r, i) => `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td>${escapeHTML(r.lokasi)}</td>
+            <td class="center">${r.total_item}</td>
+            <td class="center">${r.total_unit}</td>
+            <td class="center">${r.unit_baik}</td>
+            <td class="center">${r.unit_rusak_ringan}</td>
+            <td class="center">${r.unit_rusak_berat}</td>
+            <td class="right">${formatRupiah(r.total_nilai)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="8" class="center">Tidak ada data rekap lokasi.</td></tr>`;
+
+      const rowsMutasi = appData.mutasi.length
+        ? appData.mutasi.map((m, i) => {
+            const b = appData.barang.find((x) => x.id === m.barang_id);
+            const peminjam = m.peminjam || m.tujuan || '-';
+            const lokasi = m.lokasi || (m.jenis === 'Mutasi Ruangan' ? m.tujuan : (b?.lokasi || '-'));
+            return `
+              <tr>
+                <td class="center">${i + 1}</td>
+                <td class="center">${escapeHTML(m.tanggal)}</td>
+                <td>${b ? escapeHTML(b.nama) : '-'}</td>
+                <td class="center">${escapeHTML(m.jenis)}</td>
+                <td>${escapeHTML(peminjam)}</td>
+                <td>${escapeHTML(lokasi)}</td>
+                <td class="center">${m.jumlah}</td>
+              </tr>`;
+          }).join('')
+        : `<tr><td colspan="7" class="center">Tidak ada data mutasi/peminjaman.</td></tr>`;
+
+      const rowsRuangan = appData.ruangan.length
+        ? appData.ruangan.map((r, i) => `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td class="mono">${escapeHTML(r.kode)}</td>
+            <td>${escapeHTML(r.nama)}</td>
+            <td>${escapeHTML(r.jenis)}</td>
+            <td class="center">${r.luas}</td>
+            <td class="center">${escapeHTML(r.kondisi)}</td>
+            <td>${escapeHTML(r.pj)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="7" class="center">Tidak ada data ruangan.</td></tr>`;
+
+      const rowsLahan = appData.lahan.length
+        ? appData.lahan.map((l, i) => `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td class="mono">${escapeHTML(l.kode)}</td>
+            <td>${escapeHTML(l.nama)}</td>
+            <td>${escapeHTML(l.sertifikat)}</td>
+            <td class="center">${Number(l.luas).toLocaleString('id-ID')}</td>
+            <td>${escapeHTML(l.status)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="6" class="center">Tidak ada data lahan.</td></tr>`;
+
+      const rowsListrik = appData.listrik.length
+        ? appData.listrik.map((el, i) => `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td class="mono">${escapeHTML(el.kode)}</td>
+            <td>${escapeHTML(el.nama)}</td>
+            <td>${escapeHTML(el.kategori)}</td>
+            <td class="center">${el.daya_kva}</td>
+            <td class="center">${escapeHTML(el.status)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="6" class="center">Tidak ada data kelistrikan & utilitas.</td></tr>`;
+
+      const rowsBast = appData.bast.length
+        ? appData.bast.map((bs, i) => `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td class="mono">${escapeHTML(bs.nomor)}</td>
+            <td class="center">${escapeHTML(bs.tanggal)}</td>
+            <td>${escapeHTML(bs.pihak)}</td>
+            <td>${escapeHTML(bs.file_name)}</td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" class="center">Tidak ada arsip BAST.</td></tr>`;
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Resmi Sarpras - SMKN Kasomalang</title>
+  <style>
+    @page { size: A4 portrait; margin: 16mm 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Times New Roman', Times, serif; color: #111; font-size: 11px; line-height: 1.4; margin: 0; padding: 0; }
+    .no-print { text-align: right; padding: 10px 16px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; font-family: sans-serif; }
+    .no-print button { padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; background: #0f766e; color: #fff; border: none; border-radius: 6px; }
+    @media print { .no-print { display: none !important; } }
+    .container { padding: 8px 4px; }
+    .kop { display: flex; align-items: center; gap: 16px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px; }
+    .kop img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+    .kop-text { flex: 1; text-align: center; }
+    .kop-text h1 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kop-text h2 { margin: 2px 0; font-size: 14px; text-transform: uppercase; }
+    .kop-text p { margin: 2px 0 0; font-size: 10.5px; }
+    .doc-title { text-align: center; margin-bottom: 14px; }
+    .doc-title h3 { margin: 0; font-size: 13px; text-transform: uppercase; text-decoration: underline; }
+    .doc-title p { margin: 3px 0 0; font-size: 10.5px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .kpi-box { border: 1px solid #333; padding: 6px 8px; text-align: center; }
+    .kpi-box .label { font-size: 9.5px; text-transform: uppercase; color: #444; }
+    .kpi-box .val { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    h4.section-title { margin: 16px 0 6px; font-size: 11.5px; text-transform: uppercase; border-left: 3px solid #000; padding-left: 6px; page-break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10px; }
+    th, td { border: 1px solid #222; padding: 5px 6px; vertical-align: top; }
+    th { background: #e5e7eb; font-weight: bold; text-align: center; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .mono { font-family: 'Courier New', monospace; font-size: 9.5px; }
+    .ttd-wrap { display: flex; justify-content: space-between; margin-top: 28px; page-break-inside: avoid; }
+    .ttd-box { width: 42%; text-align: center; }
+    .ttd-space { height: 60px; }
+    .ttd-name { font-weight: bold; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+  <div class="container">
+    <div class="kop">
+      <img src="${SCHOOL_LOGO_URL}" alt="Logo SMKN Kasomalang" />
+      <div class="kop-text">
+        <h1>PEMERINTAH DAERAH PROVINSI JAWA BARAT</h1>
+        <h2>DINAS PENDIDIKAN — SMK NEGERI KASOMALANG</h2>
+        <p>Sistem Informasi Manajemen Sarana &amp; Prasarana (SIM Sarpras)</p>
+        <p>Kabupaten Subang, Jawa Barat • Email: ${SARPRAS_EMAIL}</p>
+      </div>
+    </div>
+
+    <div class="doc-title">
+      <h3>LAPORAN RESMI INVENTARIS &amp; SARANA PRASARANA</h3>
+      <p>Dicetak pada: ${todayStr} • Operator: ${escapeHTML(currentSession?.email || SARPRAS_EMAIL)}</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box"><div class="label">Total Unit Barang</div><div class="val">${totalUnit} unit</div></div>
+      <div class="kpi-box"><div class="label">Kondisi Baik</div><div class="val">${unitBaik} unit</div></div>
+      <div class="kpi-box"><div class="label">Rusak Rgn / Brt</div><div class="val">${unitRingan} / ${unitBerat}</div></div>
+      <div class="kpi-box"><div class="label">Total Nilai Aset</div><div class="val">${formatRupiah(nilaiAset)}</div></div>
+      <div class="kpi-box"><div class="label">Jumlah Ruangan</div><div class="val">${appData.ruangan.length} ruang</div></div>
+      <div class="kpi-box"><div class="label">Total Luas Lahan</div><div class="val">${luasLahan.toLocaleString('id-ID')} m²</div></div>
+      <div class="kpi-box"><div class="label">Total Daya Listrik</div><div class="val">${dayaListrik} kVA</div></div>
+      <div class="kpi-box"><div class="label">Arsip BAST</div><div class="val">${appData.bast.length} dokumen</div></div>
+    </div>
+
+    <h4 class="section-title">I. Inventaris Barang &amp; Perangkat Bergerak</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th style="width:85px">Kode</th><th>Nama Barang</th><th>Lokasi</th><th style="width:48px">Jumlah</th><th style="width:76px">Kondisi</th><th style="width:95px">Nilai Aset</th></tr></thead>
+      <tbody>${rowsBarang}</tbody>
+    </table>
+
+    <h4 class="section-title">II. Rekapitulasi Inventaris per Lokasi</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th>Lokasi</th><th style="width:48px">Item</th><th style="width:52px">Unit</th><th style="width:48px">Baik</th><th style="width:58px">R. Ringan</th><th style="width:56px">R. Berat</th><th style="width:95px">Nilai Aset</th></tr></thead>
+      <tbody>${rowsRekap}</tbody>
+    </table>
+
+    <h4 class="section-title">III. Riwayat Mutasi &amp; Peminjaman</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th style="width:72px">Tanggal</th><th>Nama Barang</th><th style="width:90px">Jenis</th><th>Peminjam / PJ</th><th>Lokasi</th><th style="width:45px">Jml</th></tr></thead>
+      <tbody>${rowsMutasi}</tbody>
+    </table>
+
+    <h4 class="section-title">IV. Data Ruangan &amp; Bangunan</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th style="width:75px">Kode</th><th>Nama Ruangan</th><th>Jenis</th><th style="width:55px">Luas (m²)</th><th style="width:76px">Kondisi</th><th>Penanggung Jawab</th></tr></thead>
+      <tbody>${rowsRuangan}</tbody>
+    </table>
+
+    <h4 class="section-title">V. Data Lahan &amp; Sertifikat Tanah</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th style="width:75px">Kode</th><th>Nama Persil</th><th>No. Sertifikat</th><th style="width:65px">Luas (m²)</th><th>Status Kepemilikan</th></tr></thead>
+      <tbody>${rowsLahan}</tbody>
+    </table>
+
+    <h4 class="section-title">VI. Data Kelistrikan &amp; Utilitas</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th style="width:85px">ID / Meteran</th><th>Nama Titik</th><th>Kategori</th><th style="width:65px">Daya (kVA)</th><th style="width:70px">Status</th></tr></thead>
+      <tbody>${rowsListrik}</tbody>
+    </table>
+
+    <h4 class="section-title">VII. Arsip Berita Acara Serah Terima (BAST)</h4>
+    <table>
+      <thead><tr><th style="width:28px">No</th><th style="width:120px">No. BAST</th><th style="width:72px">Tanggal</th><th>Pihak Penerima</th><th>Nama File Arsip</th></tr></thead>
+      <tbody>${rowsBast}</tbody>
+    </table>
+
+    <div class="ttd-wrap">
+      <div class="ttd-box">
+        <p>Mengetahui,<br/>Kepala SMKN Kasomalang</p>
+        <div class="ttd-space"></div>
+        <p class="ttd-name">Agus Wahyu, S.Pd., M.Pd</p>
+        <p>NIP. ..........................................</p>
+      </div>
+      <div class="ttd-box">
+        <p>Kasomalang, ${todayStr}<br/>Pengelola / Waka Sarpras</p>
+        <div class="ttd-space"></div>
+        <p class="ttd-name">..........................................</p>
+        <p>NIP. ..........................................</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
+    }
+
+    async function deleteRecord(bucket, id) {
+      if (!requireAuth('menghapus data')) return;
+      const tableMap = {
+        barang: 'inventaris_items',
+        mutasi: 'inventaris_mutasi',
+        ruangan: 'sarpras_ruangan',
+        lahan: 'sarpras_lahan',
+        listrik: 'sarpras_listrik',
+        bast: 'inventaris_bast',
+      };
+      const table = tableMap[bucket];
+      if (!table) return;
+      if (bucket === 'bast') {
+        const item = appData.bast.find((x) => x.id === id);
+        if (item?.storage_path) await supabaseClient.storage.from(BAST_BUCKET).remove([item.storage_path]);
+      }
+      const { error } = await supabaseClient.from(table).delete().eq('id', id);
+      if (error) { showToast('Gagal menghapus: ' + error.message, 'error'); return; }
+      await fetchAllData(); showToast('Data dihapus.', 'success');
+    }
+
+    function copySQLSchema() {
+      navigator.clipboard?.writeText(SQL_SCHEMA).catch(() => {});
+      showToast('Skrip disalin.', 'success');
+    }
+
+    function showToast(msg, type = 'success') {
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-lg fade-in ${type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    async function initApp() {
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+      const pre = document.getElementById('sqlSchemaPreview');
+      if (pre) pre.textContent = SQL_SCHEMA;
+
+      const cfg = getSavedSupabaseConfig();
+      if (cfg?.url && cfg?.key && window.supabase) {
+        try {
+          supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+          bindAuthListener();
+        } catch {
+          supabaseClient = null;
+        }
+      }
+      updateConnectionBadge();
+      switchTab(activeTab);
+      const hasSession = await checkExistingSession();
+      if (hasSession) await fetchAllData();
+      else renderAll();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
