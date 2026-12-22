@@ -116,15 +116,29 @@
         </div>
 
         <div>
-          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Dokumen &amp; Sistem</p>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Dokumen &amp; Pelaporan</p>
           <div class="space-y-1">
             <button id="tabBtn-bast" onclick="switchTab('bast')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
               <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
               <span class="truncate">Arsip Scan BAST</span>
             </button>
+            <button id="tabBtn-laporan" onclick="switchTab('laporan')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Cetak Laporan</span>
+            </button>
             <button id="tabBtn-audit" onclick="switchTab('audit')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
               <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
               <span class="truncate">Audit Log &amp; Rekap Lokasi</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Administrasi &amp; Sistem</p>
+          <div class="space-y-1">
+            <button id="tabBtn-petugas" onclick="switchTab('petugas')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Manajemen Data &amp; Petugas</span>
             </button>
             <button id="tabBtn-sql" onclick="switchTab('sql')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
               <i data-lucide="terminal-square" class="w-4 h-4 shrink-0"></i>
@@ -200,12 +214,6 @@
                 <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
                 <span id="themeLabel">Terang</span>
               </button>
-              <button onclick="openSupabaseModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 transition cursor-pointer">
-                <i data-lucide="server" class="w-3.5 h-3.5"></i> Server
-              </button>
-              <button onclick="exportInventarisCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
-              </button>
               <button id="btnLogout" onclick="handleLogout()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:hover:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition cursor-pointer">
                 <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
               </button>
@@ -250,7 +258,6 @@
             </div>
           </div>
 
-          <!-- Dashboard Update Pengelolaan Terkini -->
           <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-2xs">
             <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -482,7 +489,69 @@
           </div>
         </section>
 
-        <!-- TAB 6B: AUDIT LOG & REKAP LOKASI -->
+        <!-- TAB CETAK LAPORAN RESMI -->
+        <section id="tabContent-laporan" class="tab-panel hidden fade-in space-y-6">
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200/90 dark:border-slate-800 pb-4">
+              <div>
+                <h2 class="text-base font-bold">Pusat Cetak Laporan Resmi</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Pilih bagian data yang ingin dicetak, atur penandatangan, lalu cetak laporan resmi format A4.</p>
+              </div>
+              <button onclick="printLaporanResmi()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer shrink-0">
+                <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan Resmi
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Nomor Surat / Laporan</label>
+                <input id="laporanNomor" type="text" value="421.5/SARPRAS/XII/2026" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Kepala Sekolah (Mengetahui)</label>
+                <input id="laporanKepsek" type="text" value="Agus Wahyu, S.Pd., M.Pd" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Waka / Pengelola Sarpras</label>
+                <select id="laporanPetugasSelect" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapBarang" checked class="rounded accent-teal-700" /> Inventaris Barang
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapRekap" checked class="rounded accent-teal-700" /> Rekap per Lokasi
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapMutasi" checked class="rounded accent-teal-700" /> Mutasi &amp; Pinjam
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapRuangan" checked class="rounded accent-teal-700" /> Ruangan
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapLahan" checked class="rounded accent-teal-700" /> Lahan &amp; Tanah
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapListrik" checked class="rounded accent-teal-700" /> Listrik &amp; Utilitas
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapBast" checked class="rounded accent-teal-700" /> Arsip BAST
+              </label>
+              <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-medium cursor-pointer">
+                <input type="checkbox" id="chkLapPetugas" checked class="rounded accent-teal-700" /> Data Petugas
+              </label>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 space-y-3">
+            <h3 class="text-sm font-bold">Ringkasan Data Siap Cetak</h3>
+            <div id="laporanSummaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- TAB AUDIT LOG & REKAP LOKASI -->
         <section id="tabContent-audit" class="tab-panel hidden fade-in space-y-6">
           <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
@@ -547,6 +616,76 @@
           </div>
         </section>
 
+        <!-- TAB MANAJEMEN DATA PETUGAS & PIMPINAN -->
+        <section id="tabContent-petugas" class="tab-panel hidden fade-in space-y-6">
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-3">
+              <div>
+                <h2 class="text-base font-bold">Data Kepala Sekolah &amp; Waka Sarpras SMKN Kasomalang</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Digunakan otomatis untuk penandatangan cetak laporan resmi Sarpras.</p>
+              </div>
+              <button type="button" onclick="savePimpinanConfig()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer shrink-0">
+                <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Data Pimpinan
+              </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-[#11171e] space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">Kepala Sekolah</p>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Nama Kepala Sekolah</label>
+                  <input id="pimpinanKepsekNama" type="text" placeholder="Agus Wahyu, S.Pd., M.Pd" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">NIP Kepala Sekolah</label>
+                  <input id="pimpinanKepsekNip" type="text" placeholder="NIP / -" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs outline-none" />
+                </div>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/50 dark:bg-[#11171e] space-y-3">
+                <p class="text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">Waka Sarpras</p>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Nama Waka Sarpras</label>
+                  <input id="pimpinanWakaNama" type="text" placeholder="Nama Waka Sarpras SMKN Kasomalang" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">NIP Waka Sarpras</label>
+                  <input id="pimpinanWakaNip" type="text" placeholder="NIP / -" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-xs outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Manajemen Data Petugas Sarpras</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Kelola daftar petugas, NIP, jabatan, unit/lab, dan status aktif.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="filterPetugasCari" oninput="renderTabelPetugas()" placeholder="Cari nama / NIP / email..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none w-48" />
+                <button onclick="openPetugasModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah Petugas
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3 px-4">Nama Lengkap</th>
+                    <th class="py-3 px-4">NIP</th>
+                    <th class="py-3 px-4">Jabatan</th>
+                    <th class="py-3 px-4">Email</th>
+                    <th class="py-3 px-4">Role</th>
+                    <th class="py-3 px-4 text-center">Status</th>
+                    <th class="py-3 px-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyPetugas" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- TAB 7: SKEMA BASIS DATA -->
         <section id="tabContent-sql" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -574,7 +713,6 @@
           </p>
           <div class="flex flex-wrap justify-center gap-2 pt-2">
             <button type="button" onclick="openLoginGate()" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Masuk</button>
-            <button type="button" onclick="openSupabaseModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer">Konfigurasi Server</button>
           </div>
         </div>
       </div>
@@ -624,28 +762,24 @@
     </div>
   </div>
 
-  <!-- KONFIGURASI SERVER MODAL -->
-  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
-    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold">Konfigurasi Server</h3>
-        <button onclick="closeSupabaseModal()" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="space-y-3">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Endpoint URL</label>
-          <input id="inputSupabaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm outline-none" />
+  <!-- PETUGAS MODAL -->
+  <div id="petugasModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Data Petugas Sarpras</h3><button onclick="closeModal('petugasModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSavePetugas(event)" class="space-y-3">
+        <input type="hidden" id="petugasEditId" />
+        <div><label class="block text-xs font-semibold mb-1">Nama Lengkap</label><input id="petugasNama" required placeholder="Misal: Dani Setiawan, S.Kom" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">NIP</label><input id="petugasNip" placeholder="1980..." class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Jabatan</label><input id="petugasJabatan" required placeholder="Waka Sarpras / Toolman" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Kunci Publik (API Key)</label>
-          <textarea id="inputSupabaseKey" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-mono outline-none"></textarea>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Email</label><input id="petugasEmail" type="email" required placeholder="petugas@smknkasomalang.sch.id" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Role</label><select id="petugasRole" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>Admin Sarpras</option><option>Operator</option><option>Kepala Lab</option></select></div>
         </div>
-        <div id="supabaseStatusMsg" class="hidden text-xs rounded-xl p-3"></div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="testSupabaseConnection()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer">Test Koneksi</button>
-          <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan &amp; Hubungkan</button>
-        </div>
-      </div>
+        <div><label class="block text-xs font-semibold mb-1">Status</label><select id="petugasStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>Aktif</option><option>Nonaktif</option></select></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('petugasModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
     </div>
   </div>
 
@@ -790,6 +924,8 @@
     const DEFAULT_SUPABASE_KEY = 'sb_publishable__Qcml3omf-kLA-5M2D5AaQ_0m-hfom8';
     const THEME_KEY = 'smknk_theme_v1';
     const SUPABASE_CFG_KEY = 'smknk_supabase_cfg_v1';
+    const PETUGAS_LOCAL_KEY = 'smknk_petugas_v1';
+    const PIMPINAN_LOCAL_KEY = 'smknk_pimpinan_v1';
     const BAST_BUCKET = 'bast-scans';
 
     const SQL_SCHEMA = `-- Jalankan supabase_setup_smkn_kasomalang.sql di SQL Editor proyek Anda`;
@@ -802,18 +938,32 @@
       lahan: { title: 'Lahan & Sertifikat Tanah', subtitle: 'Administrasi persil, nomor sertifikat, luas area, dan status kepemilikan.' },
       listrik: { title: 'Kelistrikan & Utilitas', subtitle: 'Pemantauan daya PLN, genset cadangan, panel distribusi, dan utilitas air.' },
       bast: { title: 'Arsip Scan BAST', subtitle: 'Penyimpanan digital Berita Acara Serah Terima (PDF/Gambar) & cetak formulir.' },
+      laporan: { title: 'Cetak Laporan', subtitle: 'Pusat cetak laporan resmi Sarpras SMKN Kasomalang dengan opsi bagian & tanda tangan.' },
       audit: { title: 'Audit Log & Rekap Lokasi', subtitle: 'Rekapitulasi aset per ruangan dan jejak perubahan otomatis sistem.' },
+      petugas: { title: 'Manajemen Data & Petugas', subtitle: 'Data Kepala Sekolah, Waka Sarpras, dan manajemen petugas SMKN Kasomalang.' },
       sql: { title: 'Skema Basis Data', subtitle: 'Struktur tabel, kebijakan akses, dan panduan konfigurasi server.' },
+    };
+
+    const DEFAULT_PETUGAS = [
+      { id: 'ptg-1', nama: 'Petugas Sarpras Utama', nip: '-', jabatan: 'Pengelola Sarpras', email: SARPRAS_EMAIL, role: 'Admin Sarpras', status: 'Aktif' },
+    ];
+
+    const DEFAULT_PIMPINAN = {
+      kepsekNama: 'Agus Wahyu, S.Pd., M.Pd',
+      kepsekNip: '-',
+      wakaNama: 'Waka Sarpras SMKN Kasomalang',
+      wakaNip: '-',
     };
 
     let supabaseClient = null;
     let isSupabaseMode = false;
+    let petugasTableAvailable = false;
     let currentSession = null;
     let activeTab = 'dashboard';
     let selectedBastFile = null;
     let notifications = [];
     let unreadNotifCount = 0;
-    let appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+    let appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
 
     function getTodayISO() {
       const d = new Date();
@@ -834,6 +984,44 @@
 
     function formatRupiah(val) {
       return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+    }
+
+    function loadLocalPetugas() {
+      const saved = safeJsonParse(localStorage.getItem(PETUGAS_LOCAL_KEY), null);
+      return Array.isArray(saved) && saved.length ? saved : [...DEFAULT_PETUGAS];
+    }
+
+    function saveLocalPetugas(list) {
+      localStorage.setItem(PETUGAS_LOCAL_KEY, JSON.stringify(list));
+    }
+
+    function loadPimpinanConfig() {
+      const saved = safeJsonParse(localStorage.getItem(PIMPINAN_LOCAL_KEY), null);
+      return { ...DEFAULT_PIMPINAN, ...(saved || {}) };
+    }
+
+    function renderPimpinanInputs() {
+      const p = loadPimpinanConfig();
+      const kn = document.getElementById('pimpinanKepsekNama');
+      const ki = document.getElementById('pimpinanKepsekNip');
+      const wn = document.getElementById('pimpinanWakaNama');
+      const wi = document.getElementById('pimpinanWakaNip');
+      if (kn) kn.value = p.kepsekNama;
+      if (ki) ki.value = p.kepsekNip;
+      if (wn) wn.value = p.wakaNama;
+      if (wi) wi.value = p.wakaNip;
+    }
+
+    function savePimpinanConfig() {
+      const payload = {
+        kepsekNama: document.getElementById('pimpinanKepsekNama')?.value.trim() || DEFAULT_PIMPINAN.kepsekNama,
+        kepsekNip: document.getElementById('pimpinanKepsekNip')?.value.trim() || '-',
+        wakaNama: document.getElementById('pimpinanWakaNama')?.value.trim() || DEFAULT_PIMPINAN.wakaNama,
+        wakaNip: document.getElementById('pimpinanWakaNip')?.value.trim() || '-',
+      };
+      localStorage.setItem(PIMPINAN_LOCAL_KEY, JSON.stringify(payload));
+      renderLaporanCenter();
+      showToast('Data Kepala Sekolah & Waka Sarpras tersimpan.', 'success');
     }
 
     function applyTheme(mode) {
@@ -877,6 +1065,8 @@
         document.getElementById('activePageTitle').textContent = meta.title;
         document.getElementById('activePageSubtitle').textContent = meta.subtitle;
       }
+      if (tab === 'laporan') renderLaporanCenter();
+      if (tab === 'petugas') renderPimpinanInputs();
       toggleMobileSidebar(false);
       if (window.lucide) lucide.createIcons();
     }
@@ -968,7 +1158,7 @@
         if (event === 'SIGNED_OUT' || !session?.user) {
           currentSession = null;
           isSupabaseMode = false;
-          appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+          appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
           updateConnectionBadge();
           updateSessionUI();
           renderAll();
@@ -1022,7 +1212,7 @@
       currentSession = null;
       isSupabaseMode = false;
       updateConnectionBadge();
-      appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+      appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
       renderAll();
       updateSessionUI();
       showToast('Sesi berakhir.', 'success');
@@ -1046,23 +1236,34 @@
       if (!supabaseClient || !currentSession) {
         isSupabaseMode = false;
         updateConnectionBadge();
-        appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], auditLogs: [], rekapLokasi: [] };
+        appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
         renderAll();
         return;
       }
       try {
-        const [b, m, r, l, el, bs] = await Promise.all([
+        const [b, m, r, l, el, bs, pt] = await Promise.all([
           supabaseClient.from('inventaris_items').select('*').order('kode', { ascending: true }),
           supabaseClient.from('inventaris_mutasi').select('*').order('tanggal', { ascending: false }),
           supabaseClient.from('sarpras_ruangan').select('*').order('kode', { ascending: true }),
           supabaseClient.from('sarpras_lahan').select('*').order('kode', { ascending: true }),
           supabaseClient.from('sarpras_listrik').select('*').order('kode', { ascending: true }),
           supabaseClient.from('inventaris_bast').select('*').order('tanggal', { ascending: false }),
+          supabaseClient.from('sarpras_petugas').select('*').order('nama', { ascending: true }),
         ]);
         const err = b.error || m.error || r.error || l.error || el.error || bs.error;
         if (err) throw new Error(err.message);
         isSupabaseMode = true;
         updateConnectionBadge();
+
+        let petugasRows = loadLocalPetugas();
+        if (!pt.error && Array.isArray(pt.data)) {
+          petugasTableAvailable = true;
+          petugasRows = pt.data;
+          saveLocalPetugas(petugasRows);
+        } else {
+          petugasTableAvailable = false;
+        }
+
         appData = {
           ...appData,
           barang: b.data || [],
@@ -1071,6 +1272,7 @@
           lahan: l.data || [],
           listrik: el.data || [],
           bast: bs.data || [],
+          petugas: petugasRows,
         };
         await refreshAuditAndRekap(true);
         renderAll();
@@ -1103,58 +1305,6 @@
       } catch (err) {
         if (!silent) showToast('Gagal memuat rekap/audit log: ' + err.message, 'error');
       }
-    }
-
-    function openSupabaseModal() {
-      const cfg = getSavedSupabaseConfig();
-      document.getElementById('inputSupabaseUrl').value = cfg?.url || DEFAULT_SUPABASE_URL;
-      document.getElementById('inputSupabaseKey').value = cfg?.key || DEFAULT_SUPABASE_KEY;
-      document.getElementById('supabaseStatusMsg')?.classList.add('hidden');
-      openModal('supabaseModal');
-      if (window.lucide) lucide.createIcons();
-    }
-    function closeSupabaseModal() { closeModal('supabaseModal'); }
-
-    async function testSupabaseConnection() {
-      const url = normalizeSupabaseUrl(document.getElementById('inputSupabaseUrl').value);
-      const key = document.getElementById('inputSupabaseKey').value.trim();
-      const msg = document.getElementById('supabaseStatusMsg');
-      msg.classList.remove('hidden');
-      try {
-        const c = window.supabase.createClient(url, key);
-        const { data: sess } = await c.auth.getSession();
-        if (!sess?.session) {
-          msg.className = 'text-xs rounded-xl p-3 bg-amber-50 text-amber-800';
-          msg.textContent = 'Server terdeteksi, tetapi sesi login belum aktif. Silakan masuk terlebih dahulu.';
-          return;
-        }
-        const { error } = await c.from('inventaris_items').select('id').limit(1);
-        if (error) throw error;
-        msg.className = 'text-xs rounded-xl p-3 bg-emerald-50 text-emerald-700';
-        msg.textContent = 'Koneksi dan sesi petugas berhasil diverifikasi.';
-      } catch (e) {
-        msg.className = 'text-xs rounded-xl p-3 bg-rose-50 text-rose-700';
-        msg.textContent = 'Gagal: ' + e.message;
-      }
-    }
-
-    async function saveSupabaseConfig() {
-      const url = normalizeSupabaseUrl(document.getElementById('inputSupabaseUrl').value);
-      const key = document.getElementById('inputSupabaseKey').value.trim();
-      if (!url || !key) return;
-      localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify({ url, key }));
-      supabaseClient = window.supabase.createClient(url, key);
-      bindAuthListener();
-      await checkExistingSession();
-      if (!currentSession) {
-        closeSupabaseModal();
-        openLoginGate();
-        showToast('Konfigurasi server tersimpan. Silakan login.', 'success');
-        return;
-      }
-      await fetchAllData();
-      closeSupabaseModal();
-      showToast(isSupabaseMode ? 'Terhubung ke server.' : 'Koneksi gagal, periksa konfigurasi.', isSupabaseMode ? 'success' : 'error');
     }
 
     function renderKPI() {
@@ -1368,6 +1518,137 @@
         </tr>`).join('') : `<tr><td colspan="5" class="py-8 text-center text-slate-500">Belum ada arsip scan BAST.</td></tr>`;
     }
 
+    function renderTabelPetugas() {
+      const body = document.getElementById('tbodyPetugas');
+      if (!body) return;
+      const q = (document.getElementById('filterPetugasCari')?.value || '').trim().toLowerCase();
+      const rows = (appData.petugas || []).filter((p) => {
+        if (!q) return true;
+        return (
+          String(p.nama || '').toLowerCase().includes(q) ||
+          String(p.nip || '').toLowerCase().includes(q) ||
+          String(p.jabatan || '').toLowerCase().includes(q) ||
+          String(p.email || '').toLowerCase().includes(q)
+        );
+      });
+      body.innerHTML = rows.length ? rows.map((p) => `
+        <tr>
+          <td class="py-3 px-4 font-semibold">${escapeHTML(p.nama)}</td>
+          <td class="py-3 px-4 font-mono text-xs">${escapeHTML(p.nip || '-')}</td>
+          <td class="py-3 px-4">${escapeHTML(p.jabatan)}</td>
+          <td class="py-3 px-4 text-xs">${escapeHTML(p.email)}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800">${escapeHTML(p.role || 'Operator')}</span></td>
+          <td class="py-3 px-4 text-center">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${p.status === 'Aktif' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}">${escapeHTML(p.status || 'Aktif')}</span>
+          </td>
+          <td class="py-3 px-4 text-center space-x-1">
+            <button onclick="openPetugasModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+            <button onclick="deletePetugas('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold cursor-pointer">Hapus</button>
+          </td>
+        </tr>`).join('') : `<tr><td colspan="7" class="py-8 text-center text-slate-500">Belum ada data petugas.</td></tr>`;
+    }
+
+    function renderLaporanCenter() {
+      const pimpinan = loadPimpinanConfig();
+      const kepsekEl = document.getElementById('laporanKepsek');
+      if (kepsekEl) kepsekEl.value = pimpinan.kepsekNama;
+
+      const sel = document.getElementById('laporanPetugasSelect');
+      if (sel) {
+        const list = appData.petugas?.length ? appData.petugas : DEFAULT_PETUGAS;
+        const wakaOption = `<option value="${escapeHTML(pimpinan.wakaNama)}|${escapeHTML(pimpinan.wakaNip)}">${escapeHTML(pimpinan.wakaNama)} (Waka Sarpras)</option>`;
+        sel.innerHTML = wakaOption + list.map((p) => `<option value="${escapeHTML(p.nama)}|${escapeHTML(p.nip || '-')}">${escapeHTML(p.nama)} (${escapeHTML(p.jabatan)})</option>`).join('');
+      }
+
+      const grid = document.getElementById('laporanSummaryGrid');
+      if (grid) {
+        const items = [
+          ['Barang', `${appData.barang.length} item`],
+          ['Rekap Lokasi', `${(appData.rekapLokasi || []).length} lokasi`],
+          ['Mutasi/Pinjam', `${appData.mutasi.length} catatan`],
+          ['Ruangan', `${appData.ruangan.length} ruang`],
+          ['Lahan', `${appData.lahan.length} persil`],
+          ['Listrik', `${appData.listrik.length} titik`],
+          ['Arsip BAST', `${appData.bast.length} scan`],
+          ['Petugas', `${(appData.petugas || []).length} orang`],
+        ];
+        grid.innerHTML = items.map(([k, v]) => `
+          <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-[#11171e]">
+            <p class="text-slate-500 dark:text-slate-400">${k}</p>
+            <p class="text-sm font-bold mt-0.5">${v}</p>
+          </div>`).join('');
+      }
+    }
+
+    function openPetugasModal(id = '') {
+      const p = (appData.petugas || []).find((x) => x.id === id);
+      document.getElementById('petugasEditId').value = p?.id || '';
+      document.getElementById('petugasNama').value = p?.nama || '';
+      document.getElementById('petugasNip').value = p?.nip || '';
+      document.getElementById('petugasJabatan').value = p?.jabatan || '';
+      document.getElementById('petugasEmail').value = p?.email || '';
+      document.getElementById('petugasRole').value = p?.role || 'Operator';
+      document.getElementById('petugasStatus').value = p?.status || 'Aktif';
+      openModal('petugasModal');
+    }
+
+    async function handleSavePetugas(e) {
+      e.preventDefault();
+      if (!requireAuth('menyimpan data petugas')) return;
+      const id = document.getElementById('petugasEditId').value;
+      const payload = {
+        nama: document.getElementById('petugasNama').value.trim(),
+        nip: document.getElementById('petugasNip').value.trim() || '-',
+        jabatan: document.getElementById('petugasJabatan').value.trim(),
+        email: document.getElementById('petugasEmail').value.trim(),
+        role: document.getElementById('petugasRole').value,
+        status: document.getElementById('petugasStatus').value,
+      };
+
+      if (petugasTableAvailable && supabaseClient) {
+        const res = id
+          ? await supabaseClient.from('sarpras_petugas').update(payload).eq('id', id)
+          : await supabaseClient.from('sarpras_petugas').insert([payload]);
+        if (!res.error) {
+          await fetchAllData();
+          closeModal('petugasModal');
+          showToast('Data petugas tersimpan di server.', 'success');
+          return;
+        }
+      }
+
+      const nextList = [...(appData.petugas || [])];
+      if (id) {
+        const idx = nextList.findIndex((x) => x.id === id);
+        if (idx >= 0) nextList[idx] = { ...nextList[idx], ...payload };
+      } else {
+        nextList.push({ id: `ptg-${Date.now()}`, ...payload });
+      }
+      appData.petugas = nextList;
+      saveLocalPetugas(nextList);
+      renderTabelPetugas();
+      renderLaporanCenter();
+      closeModal('petugasModal');
+      showToast('Data petugas disimpan (lokal).', 'success');
+    }
+
+    async function deletePetugas(id) {
+      if (!requireAuth('menghapus data petugas')) return;
+      if (petugasTableAvailable && supabaseClient) {
+        const { error } = await supabaseClient.from('sarpras_petugas').delete().eq('id', id);
+        if (!error) {
+          await fetchAllData();
+          showToast('Data petugas dihapus.', 'success');
+          return;
+        }
+      }
+      appData.petugas = (appData.petugas || []).filter((x) => x.id !== id);
+      saveLocalPetugas(appData.petugas);
+      renderTabelPetugas();
+      renderLaporanCenter();
+      showToast('Data petugas dihapus (lokal).', 'success');
+    }
+
     function renderAuditAndRekap() {
       const rekapBody = document.getElementById('tbodyRekapLokasi');
       if (rekapBody) {
@@ -1430,15 +1711,20 @@
       showToast('CSV Audit Log diunduh.', 'success');
     }
 
-    function exportInventarisCSV() {
-      if (!requireAuth('mengunduh CSV Inventaris')) return;
-      const rows = appData.barang.map((b) => [b.kode, b.nama, b.lokasi, b.jumlah, b.kondisi, b.nilai]);
-      downloadCSVFile(`inventaris_smkn_kasomalang_${getTodayISO()}.csv`, ['Kode', 'Nama', 'Lokasi', 'Jumlah', 'Kondisi', 'Nilai'], rows);
-      showToast('CSV diunduh.', 'success');
-    }
-
     function renderAll() {
-      renderKPI(); renderDashboardUpdates(); buildNotifications(); renderTabelBarang(); renderTabelMutasi(); renderTabelRuangan(); renderTabelLahan(); renderTabelListrik(); renderTabelBast(); renderAuditAndRekap();
+      renderKPI();
+      renderDashboardUpdates();
+      buildNotifications();
+      renderTabelBarang();
+      renderTabelMutasi();
+      renderTabelRuangan();
+      renderTabelLahan();
+      renderTabelListrik();
+      renderTabelBast();
+      renderTabelPetugas();
+      renderPimpinanInputs();
+      renderAuditAndRekap();
+      renderLaporanCenter();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1638,6 +1924,218 @@
       win.print();
     }
 
+    function printLaporanResmi() {
+      if (!requireAuth('mencetak laporan resmi')) return;
+
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast('Pop-up diblokir browser. Izinkan pop-up untuk mencetak laporan.', 'error');
+        return;
+      }
+
+      const todayStr = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const pimpinan = loadPimpinanConfig();
+      const noSurat = document.getElementById('laporanNomor')?.value.trim() || '421.5/SARPRAS/XII/2026';
+      const namaKepsek = document.getElementById('laporanKepsek')?.value.trim() || pimpinan.kepsekNama;
+      const nipKepsek = pimpinan.kepsekNip && pimpinan.kepsekNip !== '-' ? pimpinan.kepsekNip : '..........................................';
+      const petugasRaw = document.getElementById('laporanPetugasSelect')?.value || `${pimpinan.wakaNama}|${pimpinan.wakaNip}`;
+      const [namaPetugas, nipPetugas] = petugasRaw.split('|');
+
+      const showBarang = document.getElementById('chkLapBarang')?.checked ?? true;
+      const showRekap = document.getElementById('chkLapRekap')?.checked ?? true;
+      const showMutasi = document.getElementById('chkLapMutasi')?.checked ?? true;
+      const showRuangan = document.getElementById('chkLapRuangan')?.checked ?? true;
+      const showLahan = document.getElementById('chkLapLahan')?.checked ?? true;
+      const showListrik = document.getElementById('chkLapListrik')?.checked ?? true;
+      const showBast = document.getElementById('chkLapBast')?.checked ?? true;
+      const showPetugas = document.getElementById('chkLapPetugas')?.checked ?? true;
+
+      const totalUnit = appData.barang.reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBaik = appData.barang.filter((x) => x.kondisi === 'Baik').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitRingan = appData.barang.filter((x) => x.kondisi === 'Rusak Ringan').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const unitBerat = appData.barang.filter((x) => x.kondisi === 'Rusak Berat').reduce((s, x) => s + Number(x.jumlah || 0), 0);
+      const luasLahan = appData.lahan.reduce((s, x) => s + Number(x.luas || 0), 0);
+      const dayaListrik = appData.listrik.reduce((s, x) => s + Number(x.daya_kva || 0), 0);
+      const nilaiAset = appData.barang.reduce((s, x) => s + Number(x.nilai || 0), 0);
+
+      const sectionBarang = showBarang ? `
+        <h4 class="section-title">I. Inventaris Barang &amp; Perangkat Bergerak</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th style="width:85px">Kode</th><th>Nama Barang</th><th>Lokasi</th><th style="width:48px">Jumlah</th><th style="width:76px">Kondisi</th><th style="width:95px">Nilai Aset</th></tr></thead>
+          <tbody>${appData.barang.length ? appData.barang.map((b, i) => `
+            <tr><td class="center">${i + 1}</td><td class="mono">${escapeHTML(b.kode)}</td><td>${escapeHTML(b.nama)}</td><td>${escapeHTML(b.lokasi)}</td><td class="center">${b.jumlah}</td><td class="center">${escapeHTML(b.kondisi)}</td><td class="right">${formatRupiah(b.nilai)}</td></tr>
+          `).join('') : `<tr><td colspan="7" class="center">Tidak ada data barang.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionRekap = showRekap ? `
+        <h4 class="section-title">II. Rekapitulasi Inventaris per Lokasi</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th>Lokasi</th><th style="width:48px">Item</th><th style="width:52px">Unit</th><th style="width:48px">Baik</th><th style="width:58px">R. Ringan</th><th style="width:56px">R. Berat</th><th style="width:95px">Nilai Aset</th></tr></thead>
+          <tbody>${(appData.rekapLokasi || []).length ? appData.rekapLokasi.map((r, i) => `
+            <tr><td class="center">${i + 1}</td><td>${escapeHTML(r.lokasi)}</td><td class="center">${r.total_item}</td><td class="center">${r.total_unit}</td><td class="center">${r.unit_baik}</td><td class="center">${r.unit_rusak_ringan}</td><td class="center">${r.unit_rusak_berat}</td><td class="right">${formatRupiah(r.total_nilai)}</td></tr>
+          `).join('') : `<tr><td colspan="8" class="center">Tidak ada data rekap lokasi.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionMutasi = showMutasi ? `
+        <h4 class="section-title">III. Riwayat Mutasi &amp; Peminjaman</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th style="width:72px">Tanggal</th><th>Nama Barang</th><th style="width:90px">Jenis</th><th>Peminjam / PJ</th><th>Lokasi</th><th style="width:45px">Jml</th></tr></thead>
+          <tbody>${appData.mutasi.length ? appData.mutasi.map((m, i) => {
+            const b = appData.barang.find((x) => x.id === m.barang_id);
+            const peminjam = m.peminjam || m.tujuan || '-';
+            const lokasi = m.lokasi || (m.jenis === 'Mutasi Ruangan' ? m.tujuan : (b?.lokasi || '-'));
+            return `<tr><td class="center">${i + 1}</td><td class="center">${escapeHTML(m.tanggal)}</td><td>${b ? escapeHTML(b.nama) : '-'}</td><td class="center">${escapeHTML(m.jenis)}</td><td>${escapeHTML(peminjam)}</td><td>${escapeHTML(lokasi)}</td><td class="center">${m.jumlah}</td></tr>`;
+          }).join('') : `<tr><td colspan="7" class="center">Tidak ada data mutasi/peminjaman.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionRuangan = showRuangan ? `
+        <h4 class="section-title">IV. Data Ruangan &amp; Bangunan</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th style="width:75px">Kode</th><th>Nama Ruangan</th><th>Jenis</th><th style="width:55px">Luas (m²)</th><th style="width:76px">Kondisi</th><th>Penanggung Jawab</th></tr></thead>
+          <tbody>${appData.ruangan.length ? appData.ruangan.map((r, i) => `
+            <tr><td class="center">${i + 1}</td><td class="mono">${escapeHTML(r.kode)}</td><td>${escapeHTML(r.nama)}</td><td>${escapeHTML(r.jenis)}</td><td class="center">${r.luas}</td><td class="center">${escapeHTML(r.kondisi)}</td><td>${escapeHTML(r.pj)}</td></tr>
+          `).join('') : `<tr><td colspan="7" class="center">Tidak ada data ruangan.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionLahan = showLahan ? `
+        <h4 class="section-title">V. Data Lahan &amp; Sertifikat Tanah</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th style="width:75px">Kode</th><th>Nama Persil</th><th>No. Sertifikat</th><th style="width:65px">Luas (m²)</th><th>Status Kepemilikan</th></tr></thead>
+          <tbody>${appData.lahan.length ? appData.lahan.map((l, i) => `
+            <tr><td class="center">${i + 1}</td><td class="mono">${escapeHTML(l.kode)}</td><td>${escapeHTML(l.nama)}</td><td>${escapeHTML(l.sertifikat)}</td><td class="center">${Number(l.luas).toLocaleString('id-ID')}</td><td>${escapeHTML(l.status)}</td></tr>
+          `).join('') : `<tr><td colspan="6" class="center">Tidak ada data lahan.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionListrik = showListrik ? `
+        <h4 class="section-title">VI. Data Kelistrikan &amp; Utilitas</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th style="width:85px">ID / Meteran</th><th>Nama Titik</th><th>Kategori</th><th style="width:65px">Daya (kVA)</th><th style="width:70px">Status</th></tr></thead>
+          <tbody>${appData.listrik.length ? appData.listrik.map((el, i) => `
+            <tr><td class="center">${i + 1}</td><td class="mono">${escapeHTML(el.kode)}</td><td>${escapeHTML(el.nama)}</td><td>${escapeHTML(el.kategori)}</td><td class="center">${el.daya_kva}</td><td class="center">${escapeHTML(el.status)}</td></tr>
+          `).join('') : `<tr><td colspan="6" class="center">Tidak ada data kelistrikan &amp; utilitas.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionBast = showBast ? `
+        <h4 class="section-title">VII. Arsip Berita Acara Serah Terima (BAST)</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th style="width:120px">No. BAST</th><th style="width:72px">Tanggal</th><th>Pihak Penerima</th><th>Nama File Arsip</th></tr></thead>
+          <tbody>${appData.bast.length ? appData.bast.map((bs, i) => `
+            <tr><td class="center">${i + 1}</td><td class="mono">${escapeHTML(bs.nomor)}</td><td class="center">${escapeHTML(bs.tanggal)}</td><td>${escapeHTML(bs.pihak)}</td><td>${escapeHTML(bs.file_name)}</td></tr>
+          `).join('') : `<tr><td colspan="5" class="center">Tidak ada arsip BAST.</td></tr>`}</tbody>
+        </table>` : '';
+
+      const sectionPetugas = showPetugas ? `
+        <h4 class="section-title">VIII. Data Petugas Pengelola Sarpras</h4>
+        <table>
+          <thead><tr><th style="width:28px">No</th><th>Nama Lengkap</th><th style="width:110px">NIP</th><th>Jabatan</th><th>Email</th><th style="width:70px">Status</th></tr></thead>
+          <tbody>${(appData.petugas || []).length ? appData.petugas.map((p, i) => `
+            <tr><td class="center">${i + 1}</td><td>${escapeHTML(p.nama)}</td><td class="mono">${escapeHTML(p.nip || '-')}</td><td>${escapeHTML(p.jabatan)}</td><td>${escapeHTML(p.email)}</td><td class="center">${escapeHTML(p.status || 'Aktif')}</td></tr>
+          `).join('') : `<tr><td colspan="6" class="center">Tidak ada data petugas.</td></tr>`}</tbody>
+        </table>` : '';
+
+      win.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Laporan Resmi Sarpras - SMKN Kasomalang</title>
+  <style>
+    @page { size: A4 portrait; margin: 16mm 14mm; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Times New Roman', Times, serif; color: #111; font-size: 11px; line-height: 1.4; margin: 0; padding: 0; }
+    .no-print { text-align: right; padding: 10px 16px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; font-family: sans-serif; }
+    .no-print button { padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; background: #0f766e; color: #fff; border: none; border-radius: 6px; }
+    @media print { .no-print { display: none !important; } }
+    .container { padding: 8px 4px; }
+    .kop { display: flex; align-items: center; gap: 16px; border-bottom: 3px double #000; padding-bottom: 10px; margin-bottom: 16px; }
+    .kop img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+    .kop-text { flex: 1; text-align: center; }
+    .kop-text h1 { margin: 0; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .kop-text h2 { margin: 2px 0; font-size: 14px; text-transform: uppercase; }
+    .kop-text p { margin: 2px 0 0; font-size: 10.5px; }
+    .doc-title { text-align: center; margin-bottom: 14px; }
+    .doc-title h3 { margin: 0; font-size: 13px; text-transform: uppercase; text-decoration: underline; }
+    .doc-title p { margin: 3px 0 0; font-size: 10.5px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    .kpi-box { border: 1px solid #333; padding: 6px 8px; text-align: center; }
+    .kpi-box .label { font-size: 9.5px; text-transform: uppercase; color: #444; }
+    .kpi-box .val { font-size: 13px; font-weight: bold; margin-top: 2px; }
+    h4.section-title { margin: 16px 0 6px; font-size: 11.5px; text-transform: uppercase; border-left: 3px solid #000; padding-left: 6px; page-break-after: avoid; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10px; }
+    th, td { border: 1px solid #222; padding: 5px 6px; vertical-align: top; }
+    th { background: #e5e7eb; font-weight: bold; text-align: center; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .mono { font-family: 'Courier New', monospace; font-size: 9.5px; }
+    .ttd-wrap { display: flex; justify-content: space-between; margin-top: 28px; page-break-inside: avoid; }
+    .ttd-box { width: 42%; text-align: center; }
+    .ttd-space { height: 60px; }
+    .ttd-name { font-weight: bold; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+  <div class="container">
+    <div class="kop">
+      <img src="${SCHOOL_LOGO_URL}" alt="Logo SMKN Kasomalang" />
+      <div class="kop-text">
+        <h1>PEMERINTAH DAERAH PROVINSI JAWA BARAT</h1>
+        <h2>DINAS PENDIDIKAN — SMK NEGERI KASOMALANG</h2>
+        <p>Sistem Informasi Manajemen Sarana &amp; Prasarana (SIM Sarpras)</p>
+        <p>Kabupaten Subang, Jawa Barat • Email: ${SARPRAS_EMAIL}</p>
+      </div>
+    </div>
+
+    <div class="doc-title">
+      <h3>LAPORAN RESMI INVENTARIS &amp; SARANA PRASARANA</h3>
+      <p>No: ${escapeHTML(noSurat)} • Dicetak: ${todayStr} • Operator: ${escapeHTML(currentSession?.email || SARPRAS_EMAIL)}</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box"><div class="label">Total Unit Barang</div><div class="val">${totalUnit} unit</div></div>
+      <div class="kpi-box"><div class="label">Kondisi Baik</div><div class="val">${unitBaik} unit</div></div>
+      <div class="kpi-box"><div class="label">Rusak Rgn / Brt</div><div class="val">${unitRingan} / ${unitBerat}</div></div>
+      <div class="kpi-box"><div class="label">Total Nilai Aset</div><div class="val">${formatRupiah(nilaiAset)}</div></div>
+      <div class="kpi-box"><div class="label">Jumlah Ruangan</div><div class="val">${appData.ruangan.length} ruang</div></div>
+      <div class="kpi-box"><div class="label">Total Luas Lahan</div><div class="val">${luasLahan.toLocaleString('id-ID')} m²</div></div>
+      <div class="kpi-box"><div class="label">Total Daya Listrik</div><div class="val">${dayaListrik} kVA</div></div>
+      <div class="kpi-box"><div class="label">Arsip BAST</div><div class="val">${appData.bast.length} dokumen</div></div>
+    </div>
+
+    ${sectionBarang}
+    ${sectionRekap}
+    ${sectionMutasi}
+    ${sectionRuangan}
+    ${sectionLahan}
+    ${sectionListrik}
+    ${sectionBast}
+    ${sectionPetugas}
+
+    <div class="ttd-wrap">
+      <div class="ttd-box">
+        <p>Mengetahui,<br/>Kepala SMKN Kasomalang</p>
+        <div class="ttd-space"></div>
+        <p class="ttd-name">${escapeHTML(namaKepsek)}</p>
+        <p>NIP. ${escapeHTML(nipKepsek)}</p>
+      </div>
+      <div class="ttd-box">
+        <p>Kasomalang, ${todayStr}<br/>Waka / Pengelola Sarpras</p>
+        <div class="ttd-space"></div>
+        <p class="ttd-name">${escapeHTML(namaPetugas || '..........................................')}</p>
+        <p>NIP. ${escapeHTML(nipPetugas && nipPetugas !== '-' ? nipPetugas : '..........................................')}</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 350);
+    }
+
     async function deleteRecord(bucket, id) {
       if (!requireAuth('menghapus data')) return;
       const tableMap = {
@@ -1677,6 +2175,9 @@
       const pre = document.getElementById('sqlSchemaPreview');
       if (pre) pre.textContent = SQL_SCHEMA;
 
+      appData.petugas = loadLocalPetugas();
+      renderPimpinanInputs();
+
       const cfg = getSavedSupabaseConfig();
       if (cfg?.url && cfg?.key && window.supabase) {
         try {
@@ -1698,4 +2199,3 @@
   </script>
 </body>
 </html>
-```
