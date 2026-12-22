@@ -622,7 +622,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200/90 dark:border-slate-800 pb-3">
               <div>
                 <h2 class="text-base font-bold">Data Kepala Sekolah &amp; Waka Sarpras SMKN Kasomalang</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Digunakan otomatis untuk penandatangan cetak laporan resmi Sarpras.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tersimpan ke tabel <code>sarpras_pimpinan</code> di database &amp; digunakan otomatis untuk cetak laporan resmi.</p>
               </div>
               <button type="button" onclick="savePimpinanConfig()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer shrink-0">
                 <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan Data Pimpinan
@@ -691,7 +691,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold">Skema Basis Data Sarpras</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Skrip inisialisasi tabel, indeks, audit log, dan fungsi rekapitulasi.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Jalankan skrip berikut di Supabase SQL Editor (termasuk tabel <code>sarpras_pimpinan</code>).</p>
             </div>
             <button onclick="copySQLSchema()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Skrip
@@ -928,7 +928,24 @@
     const PIMPINAN_LOCAL_KEY = 'smknk_pimpinan_v1';
     const BAST_BUCKET = 'bast-scans';
 
-    const SQL_SCHEMA = `-- Jalankan supabase_setup_smkn_kasomalang.sql di SQL Editor proyek Anda`;
+    const SQL_SCHEMA = `create table if not exists public.sarpras_pimpinan (
+  id text primary key,
+  kepsek_nama text not null,
+  kepsek_nip text not null default '-',
+  waka_nama text not null,
+  waka_nip text not null default '-',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.sarpras_pimpinan enable row level security;
+
+drop policy if exists "pimpinan_auth_all" on public.sarpras_pimpinan;
+create policy "pimpinan_auth_all"
+on public.sarpras_pimpinan
+for all
+to authenticated
+using (true)
+with check (true);`;
 
     const TAB_META = {
       dashboard: { title: 'Dashboard', subtitle: 'Ringkasan kondisi aset, KPI sarana prasarana, dan aktivitas terbaru SMKN Kasomalang.' },
@@ -958,12 +975,16 @@
     let supabaseClient = null;
     let isSupabaseMode = false;
     let petugasTableAvailable = false;
+    let pimpinanTableAvailable = false;
     let currentSession = null;
     let activeTab = 'dashboard';
     let selectedBastFile = null;
     let notifications = [];
     let unreadNotifCount = 0;
-    let appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
+    let appData = {
+      barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [],
+      bast: [], petugas: [], pimpinan: { ...DEFAULT_PIMPINAN }, auditLogs: [], rekapLokasi: [],
+    };
 
     function getTodayISO() {
       const d = new Date();
@@ -996,8 +1017,38 @@
     }
 
     function loadPimpinanConfig() {
+      if (appData.pimpinan && (appData.pimpinan.kepsekNama || appData.pimpinan.wakaNama)) {
+        return { ...DEFAULT_PIMPINAN, ...appData.pimpinan };
+      }
       const saved = safeJsonParse(localStorage.getItem(PIMPINAN_LOCAL_KEY), null);
       return { ...DEFAULT_PIMPINAN, ...(saved || {}) };
+    }
+
+    async function loadPimpinanFromServer() {
+      if (!supabaseClient || !currentSession) return loadPimpinanConfig();
+      const { data, error } = await supabaseClient
+        .from('sarpras_pimpinan')
+        .select('*')
+        .eq('id', 'default')
+        .maybeSingle();
+
+      if (!error) {
+        pimpinanTableAvailable = true;
+        if (data) {
+          const mapped = {
+            kepsekNama: data.kepsek_nama || DEFAULT_PIMPINAN.kepsekNama,
+            kepsekNip: data.kepsek_nip || '-',
+            wakaNama: data.waka_nama || DEFAULT_PIMPINAN.wakaNama,
+            wakaNip: data.waka_nip || '-',
+          };
+          appData.pimpinan = mapped;
+          localStorage.setItem(PIMPINAN_LOCAL_KEY, JSON.stringify(mapped));
+          return mapped;
+        }
+      } else {
+        pimpinanTableAvailable = false;
+      }
+      return loadPimpinanConfig();
     }
 
     function renderPimpinanInputs() {
@@ -1012,16 +1063,41 @@
       if (wi) wi.value = p.wakaNip;
     }
 
-    function savePimpinanConfig() {
+    async function savePimpinanConfig() {
+      if (!requireAuth('menyimpan data pimpinan')) return;
+
       const payload = {
         kepsekNama: document.getElementById('pimpinanKepsekNama')?.value.trim() || DEFAULT_PIMPINAN.kepsekNama,
         kepsekNip: document.getElementById('pimpinanKepsekNip')?.value.trim() || '-',
         wakaNama: document.getElementById('pimpinanWakaNama')?.value.trim() || DEFAULT_PIMPINAN.wakaNama,
         wakaNip: document.getElementById('pimpinanWakaNip')?.value.trim() || '-',
       };
+
+      appData.pimpinan = payload;
       localStorage.setItem(PIMPINAN_LOCAL_KEY, JSON.stringify(payload));
+
+      const { error } = await supabaseClient
+        .from('sarpras_pimpinan')
+        .upsert([{
+          id: 'default',
+          kepsek_nama: payload.kepsekNama,
+          kepsek_nip: payload.kepsekNip,
+          waka_nama: payload.wakaNama,
+          waka_nip: payload.wakaNip,
+          updated_at: new Date().toISOString(),
+        }], { onConflict: 'id' });
+
+      if (error) {
+        pimpinanTableAvailable = false;
+        showToast('Tersimpan lokal, gagal ke database: ' + error.message, 'error');
+        return;
+      }
+
+      pimpinanTableAvailable = true;
+      await refreshAuditAndRekap(true);
+      renderPimpinanInputs();
       renderLaporanCenter();
-      showToast('Data Kepala Sekolah & Waka Sarpras tersimpan.', 'success');
+      showToast('Data Kepala Sekolah & Waka Sarpras tersimpan ke database.', 'success');
     }
 
     function applyTheme(mode) {
@@ -1158,7 +1234,10 @@
         if (event === 'SIGNED_OUT' || !session?.user) {
           currentSession = null;
           isSupabaseMode = false;
-          appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
+          appData = {
+            barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [],
+            bast: [], petugas: [], pimpinan: { ...DEFAULT_PIMPINAN }, auditLogs: [], rekapLokasi: [],
+          };
           updateConnectionBadge();
           updateSessionUI();
           renderAll();
@@ -1212,7 +1291,10 @@
       currentSession = null;
       isSupabaseMode = false;
       updateConnectionBadge();
-      appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
+      appData = {
+        barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [],
+        bast: [], petugas: [], pimpinan: { ...DEFAULT_PIMPINAN }, auditLogs: [], rekapLokasi: [],
+      };
       renderAll();
       updateSessionUI();
       showToast('Sesi berakhir.', 'success');
@@ -1236,7 +1318,10 @@
       if (!supabaseClient || !currentSession) {
         isSupabaseMode = false;
         updateConnectionBadge();
-        appData = { barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [], bast: [], petugas: [], auditLogs: [], rekapLokasi: [] };
+        appData = {
+          barang: [], mutasi: [], ruangan: [], lahan: [], listrik: [],
+          bast: [], petugas: [], pimpinan: { ...DEFAULT_PIMPINAN }, auditLogs: [], rekapLokasi: [],
+        };
         renderAll();
         return;
       }
@@ -1264,6 +1349,8 @@
           petugasTableAvailable = false;
         }
 
+        const pimpinanRow = await loadPimpinanFromServer();
+
         appData = {
           ...appData,
           barang: b.data || [],
@@ -1273,6 +1360,7 @@
           listrik: el.data || [],
           bast: bs.data || [],
           petugas: petugasRows,
+          pimpinan: pimpinanRow,
         };
         await refreshAuditAndRekap(true);
         renderAll();
@@ -2176,6 +2264,7 @@
       if (pre) pre.textContent = SQL_SCHEMA;
 
       appData.petugas = loadLocalPetugas();
+      appData.pimpinan = loadPimpinanConfig();
       renderPimpinanInputs();
 
       const cfg = getSavedSupabaseConfig();
