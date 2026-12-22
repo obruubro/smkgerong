@@ -411,7 +411,7 @@
       margin-top: 12px;
     }
 
-    /* ================= SERTIFIKAT 1 HALAMAN A4 LANDSCAPE ================= */
+    /* ================= SERTIFIKAT 1 HALAMAN A4 LANDSCAPE (MARGIN BORDER 2 CM) ================= */
     .cert-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -429,144 +429,155 @@
       height: 210mm;
       background: #fff;
       margin: 0 auto;
-      padding: 10mm 14mm;
+      padding: 20mm;
       position: relative;
-      border: 6px double #1e3a8a;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
       color: #0f172a;
       display: flex;
       flex-direction: column;
+    }
+    .cert-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border: 4px double #1e3a8a;
+      padding: 7mm 10mm;
+      display: flex;
+      flex-direction: column;
       justify-content: space-between;
     }
-    .cert-inner-border {
+    .cert-frame::before {
+      content: "";
       position: absolute;
-      inset: 3.5mm;
-      border: 1.5px solid #b45309;
+      inset: 2.2mm;
+      border: 1px solid #b45309;
       pointer-events: none;
     }
+
     .cert-header {
       display: flex;
       align-items: center;
-      gap: 16px;
-      border-bottom: 2.5px solid #1e3a8a;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
+      gap: 14px;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
     }
     .cert-logo {
-      width: 72px;
-      height: 72px;
+      width: 62px;
+      height: 62px;
       object-fit: contain;
       flex-shrink: 0;
     }
     .cert-header-text {
       flex: 1;
       text-align: center;
-      padding-right: 72px;
+      padding-right: 62px;
     }
     .cert-school-name {
-      font-size: 16pt;
+      font-size: 14.5pt;
       font-weight: 800;
       color: #1e3a8a;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      line-height: 1.2;
+      line-height: 1.18;
     }
     .cert-company-name {
-      font-size: 12.5pt;
+      font-size: 11.5pt;
       font-weight: 700;
       color: #0f172a;
       margin-top: 2px;
       text-transform: uppercase;
     }
     .cert-company-meta {
-      font-size: 9pt;
+      font-size: 8.5pt;
       color: #334155;
       margin-top: 2px;
     }
 
     .cert-title-block {
       text-align: center;
-      margin: 4px 0 8px;
+      margin: 2px 0 6px;
     }
     .cert-title {
-      font-size: 19pt;
+      font-size: 17pt;
       font-weight: 800;
       color: #b45309;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       text-transform: uppercase;
+      line-height: 1.2;
     }
     .cert-number {
-      font-size: 10pt;
+      font-size: 9.4pt;
       font-weight: 600;
       color: #334155;
       margin-top: 2px;
     }
 
     .cert-body {
-      font-size: 10.2pt;
-      line-height: 1.42;
-      padding: 0 8px;
+      font-size: 9.7pt;
+      line-height: 1.36;
+      padding: 0 4px;
     }
     .cert-given {
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
     .cert-bio-table {
       width: 100%;
       border-collapse: collapse;
-      margin: 2px 0 8px 14px;
-      font-size: 10.2pt;
+      margin: 1px 0 6px 10px;
+      font-size: 9.7pt;
     }
     .cert-bio-table td {
       border: none;
-      padding: 2px 4px;
+      padding: 1.5px 4px;
       background: transparent !important;
       white-space: normal;
       vertical-align: top;
     }
-    .cert-bio-label { width: 245px; font-weight: 600; }
-    .cert-bio-sep { width: 12px; }
+    .cert-bio-label { width: 225px; font-weight: 600; }
+    .cert-bio-sep { width: 10px; }
     .cert-bio-val { font-weight: 700; color: #0f172a; }
 
     .cert-narrative {
       text-align: justify;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .cert-score-box {
       background: #f8fafc;
       border: 1.5px solid #1e3a8a;
       border-radius: 6px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       text-align: center;
-      font-size: 11pt;
+      font-size: 10.4pt;
       font-weight: 700;
       color: #1e3a8a;
-      margin: 6px 0 8px;
+      margin: 5px 0 6px;
     }
     .cert-comp-title {
       font-weight: 700;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
     .cert-comp-list {
-      margin-left: 22px;
-      font-size: 9.8pt;
-      line-height: 1.38;
+      margin-left: 20px;
+      font-size: 9.3pt;
+      line-height: 1.32;
     }
 
     .cert-footer {
       display: flex;
       justify-content: flex-end;
-      padding: 0 24px 4px 0;
-      margin-top: 8px;
+      padding: 0 18px 2px 0;
+      margin-top: 4px;
     }
     .cert-sign-box {
-      width: 260px;
+      width: 245px;
       text-align: left;
-      font-size: 10pt;
-      line-height: 1.35;
+      font-size: 9.5pt;
+      line-height: 1.32;
     }
     .cert-sign-space {
-      height: 58px;
+      height: 44px;
     }
     .cert-sign-name {
       font-weight: 700;
@@ -589,6 +600,7 @@
         margin: 0;
         width: 297mm;
         height: 210mm;
+        padding: 20mm;
         page-break-after: avoid;
       }
     }
@@ -852,7 +864,7 @@
     <section id="tab-cert" class="tab-content">
       <div class="card no-print cert-toolbar">
         <div>
-          <strong>Pratinjau Sertifikat (1 Halaman A4 Landscape)</strong><br />
+          <strong>Pratinjau Sertifikat (1 Halaman A4 Landscape • Margin Border 2 cm)</strong><br />
           <span class="hint">Pilih <strong>A4</strong>, orientasi <strong>Landscape</strong>, dan margin minimal saat mencetak.</span>
         </div>
         <div style="display:flex;gap:8px;">
@@ -863,61 +875,61 @@
 
       <div class="cert-sheet-outer">
         <div class="cert-page" id="certPage">
-          <div class="cert-inner-border"></div>
+          <div class="cert-frame">
+            <div>
+              <div class="cert-header">
+                <img id="certLogo" class="cert-logo" alt="Logo Sekolah" />
+                <div class="cert-header-text">
+                  <div class="cert-school-name" id="cSekolahHeader">SMK NEGERI KASOMALANG</div>
+                  <div class="cert-company-name" id="cPerusahaanHeader">NAMA PERUSAHAAN / TEMPAT PKL</div>
+                  <div class="cert-company-meta" id="cMetaHeader">Alamat Lengkap Perusahaan • Nomor Telepon • Email / Website</div>
+                </div>
+              </div>
 
-          <div>
-            <div class="cert-header">
-              <img id="certLogo" class="cert-logo" alt="Logo Sekolah" />
-              <div class="cert-header-text">
-                <div class="cert-school-name" id="cSekolahHeader">SMK NEGERI KASOMALANG</div>
-                <div class="cert-company-name" id="cPerusahaanHeader">NAMA PERUSAHAAN / TEMPAT PKL</div>
-                <div class="cert-company-meta" id="cMetaHeader">Alamat Lengkap Perusahaan • Nomor Telepon • Email / Website</div>
+              <div class="cert-title-block">
+                <div class="cert-title">SERTIFIKAT PRAKTIK KERJA LAPANGAN (PKL)</div>
+                <div class="cert-number">Nomor: <span id="cNoSert">-</span></div>
+              </div>
+
+              <div class="cert-body">
+                <div class="cert-given">Diberikan kepada:</div>
+                <table class="cert-bio-table">
+                  <tr><td class="cert-bio-label">Nama Lengkap</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cNama">-</td></tr>
+                  <tr><td class="cert-bio-label">NIS / NISN</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cNis">-</td></tr>
+                  <tr><td class="cert-bio-label">Kelas</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cKelas">-</td></tr>
+                  <tr><td class="cert-bio-label">Tempat, Tanggal Lahir</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cTtl">-</td></tr>
+                  <tr><td class="cert-bio-label">Program / Konsentrasi Keahlian</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cJurusan">-</td></tr>
+                  <tr><td class="cert-bio-label">Asal Sekolah</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cAsalSekolah">-</td></tr>
+                </table>
+
+                <p class="cert-narrative">
+                  Telah melaksanakan dan menyelesaikan program Praktik Kerja Lapangan (PKL) pada divisi/bagian
+                  <strong id="cDivisi">-</strong> terhitung sejak tanggal
+                  <strong id="cTglMulai">-</strong> sampai dengan
+                  <strong id="cTglSelesai">-</strong> (durasi <strong id="cDurasi">-</strong> bulan)
+                  dengan hasil penilaian akhir:
+                </p>
+
+                <div class="cert-score-box">
+                  Nilai Akhir: <span id="cNilai">80</span> — Predikat: <span id="cPredikat">Baik</span>
+                </div>
+
+                <div class="cert-comp-title">Ruang Lingkup &amp; Kompetensi yang Dikuasai:</div>
+                <div style="font-size:9pt;margin-bottom:2px;">Selama pelaksanaan PKL, peserta telah mempraktikkan dan menguasai kompetensi kerja berikut:</div>
+                <ol class="cert-comp-list" id="cKompetensi">
+                  <li>Melakukan administrasi, pencatatan data, dan pelaporan harian divisi</li>
+                </ol>
               </div>
             </div>
 
-            <div class="cert-title-block">
-              <div class="cert-title">SERTIFIKAT PRAKTIK KERJA LAPANGAN (PKL)</div>
-              <div class="cert-number">Nomor: <span id="cNoSert">-</span></div>
-            </div>
-
-            <div class="cert-body">
-              <div class="cert-given">Diberikan kepada:</div>
-              <table class="cert-bio-table">
-                <tr><td class="cert-bio-label">Nama Lengkap</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cNama">-</td></tr>
-                <tr><td class="cert-bio-label">NIS / NISN</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cNis">-</td></tr>
-                <tr><td class="cert-bio-label">Kelas</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cKelas">-</td></tr>
-                <tr><td class="cert-bio-label">Tempat, Tanggal Lahir</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cTtl">-</td></tr>
-                <tr><td class="cert-bio-label">Program / Konsentrasi Keahlian</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cJurusan">-</td></tr>
-                <tr><td class="cert-bio-label">Asal Sekolah</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cAsalSekolah">-</td></tr>
-              </table>
-
-              <p class="cert-narrative">
-                Telah melaksanakan dan menyelesaikan program Praktik Kerja Lapangan (PKL) pada divisi/bagian
-                <strong id="cDivisi">-</strong> terhitung sejak tanggal
-                <strong id="cTglMulai">-</strong> sampai dengan
-                <strong id="cTglSelesai">-</strong> (durasi <strong id="cDurasi">-</strong> bulan)
-                dengan hasil penilaian akhir:
-              </p>
-
-              <div class="cert-score-box">
-                Nilai Akhir: <span id="cNilai">80</span> — Predikat: <span id="cPredikat">Baik</span>
+            <div class="cert-footer">
+              <div class="cert-sign-box">
+                <div><span id="cKota">Kota</span>, <span id="cTglTerbit">-</span></div>
+                <div id="cJabatan">Pimpinan / Pembimbing Industri,</div>
+                <div class="cert-sign-space"></div>
+                <div class="cert-sign-name" id="cNamaTtd">Nama Lengkap Penanda Tangan</div>
+                <div>NIP / NIK. <span id="cNipTtd">-</span></div>
               </div>
-
-              <div class="cert-comp-title">Ruang Lingkup &amp; Kompetensi yang Dikuasai:</div>
-              <div style="font-size:9.6pt;margin-bottom:2px;">Selama pelaksanaan PKL, peserta telah mempraktikkan dan menguasai kompetensi kerja berikut:</div>
-              <ol class="cert-comp-list" id="cKompetensi">
-                <li>Melakukan administrasi, pencatatan data, dan pelaporan harian divisi</li>
-              </ol>
-            </div>
-          </div>
-
-          <div class="cert-footer">
-            <div class="cert-sign-box">
-              <div><span id="cKota">Kota</span>, <span id="cTglTerbit">-</span></div>
-              <div id="cJabatan">Pimpinan / Pembimbing Industri,</div>
-              <div class="cert-sign-space"></div>
-              <div class="cert-sign-name" id="cNamaTtd">Nama Lengkap Penanda Tangan</div>
-              <div>NIP / NIK. <span id="cNipTtd">-</span></div>
             </div>
           </div>
         </div>
