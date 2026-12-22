@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web RPL SMKN Kasomalang — Penilaian & Sertifikat PKL</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --gold: #b45309;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+      --radius: 14px;
+      --shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, var(--bg) 220px);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* ================= NAVBAR ELEGAN & MODERN ================= */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 14px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .navbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .navbar h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .navbar-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tab-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    /* ================= LAYOUT & WATERMARK WEB RPL SMKN KASOMALANG ================= */
+    .container {
+      max-width: 1320px;
+      margin: 24px auto 44px;
+      padding: 0 18px;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .workspace-watermark-wrap {
+      position: relative;
+    }
+    .workspace-watermark-wrap::before {
+      content: "WEB RPL SMKN KASOMALANG";
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.8rem, 5.2vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      color: rgba(15, 23, 42, 0.032);
+      transform: rotate(-22deg);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .card-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.01em;
+    }
+    .card-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .edit-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1e3a8a;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+    .edit-banner.active { display: flex; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .hint { font-size: 0.77rem; color: var(--muted); }
+
+    .internal-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .internal-box h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+
+    /* ================= KOMPONEN PENILAIAN (INPUT NUMBER) ================= */
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 6px;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+    .score-row:last-child { border-bottom: none; }
+    .score-row label {
+      flex: 1;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .score-row input[type="number"] {
+      width: 105px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      background: #fff;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .score-row input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .score-summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #eff6ff, #f8fafc);
+      border-radius: 11px;
+      border: 1px solid #bfdbfe;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+    .badge-sb { background: #dcfce7; color: #166534; }
+    .badge-b { background: #dbeafe; color: #1e40af; }
+    .badge-bp { background: #fef3c7; color: #92400e; }
+    .badge-k { background: #fee2e2; color: #991b1b; }
+
+    /* ================= TOMBOL & STATUS ================= */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { filter: brightness(0.94); }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-warning:hover { filter: brightness(0.94); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { filter: brightness(0.94); }
+    .btn-outline {
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--surface-subtle); }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; border-radius: 7px; }
+    .action-btns { display: flex; gap: 5px; align-items: center; }
+
+    .logo-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 12px;
+      background: var(--surface-subtle);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .logo-preview {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px;
+      background: #fff;
+    }
+
+    /* ================= FILTER & TABEL REKAP ================= */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .filter-bar input,
+    .filter-bar select {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f1f5f9;
+      padding: 8px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #0f172a;
+      color: #f8fafc;
+      font-weight: 600;
+      text-align: center;
+      font-size: 0.78rem;
+    }
+    td.num { text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+    tbody tr:nth-child(even) { background: #f8fafc; }
+    tbody tr:hover { background: #eff6ff; }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: none;
+    }
+    .status-msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .status-msg.info { display: block; background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .page-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* ================= SERTIFIKAT 1 HALAMAN A4 LANDSCAPE ================= */
+    .cert-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cert-sheet-outer {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+    .cert-page {
+      width: 297mm;
+      height: 210mm;
+      background: #fff;
+      margin: 0 auto;
+      padding: 10mm 14mm;
+      position: relative;
+      border: 6px double #1e3a8a;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .cert-inner-border {
+      position: absolute;
+      inset: 3.5mm;
+      border: 1.5px solid #b45309;
+      pointer-events: none;
+    }
+    .cert-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 2.5px solid #1e3a8a;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .cert-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .cert-header-text {
+      flex: 1;
+      text-align: center;
+      padding-right: 72px;
+    }
+    .cert-school-name {
+      font-size: 16pt;
+      font-weight: 800;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      line-height: 1.2;
+    }
+    .cert-company-name {
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    .cert-company-meta {
+      font-size: 9pt;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .cert-title-block {
+      text-align: center;
+      margin: 4px 0 8px;
+    }
+    .cert-title {
+      font-size: 19pt;
+      font-weight: 800;
+      color: #b45309;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    .cert-number {
+      font-size: 10pt;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 2px;
+    }
+
+    .cert-body {
+      font-size: 10.2pt;
+      line-height: 1.42;
+      padding: 0 8px;
+    }
+    .cert-given {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .cert-bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 2px 0 8px 14px;
+      font-size: 10.2pt;
+    }
+    .cert-bio-table td {
+      border: none;
+      padding: 2px 4px;
+      background: transparent !important;
+      white-space: normal;
+      vertical-align: top;
+    }
+    .cert-bio-label { width: 245px; font-weight: 600; }
+    .cert-bio-sep { width: 12px; }
+    .cert-bio-val { font-weight: 700; color: #0f172a; }
+
+    .cert-narrative {
+      text-align: justify;
+      margin-bottom: 6px;
+    }
+    .cert-score-box {
+      background: #f8fafc;
+      border: 1.5px solid #1e3a8a;
+      border-radius: 6px;
+      padding: 6px 14px;
+      text-align: center;
+      font-size: 11pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin: 6px 0 8px;
+    }
+    .cert-comp-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .cert-comp-list {
+      margin-left: 22px;
+      font-size: 9.8pt;
+      line-height: 1.38;
+    }
+
+    .cert-footer {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0 24px 4px 0;
+      margin-top: 8px;
+    }
+    .cert-sign-box {
+      width: 260px;
+      text-align: left;
+      font-size: 10pt;
+      line-height: 1.35;
+    }
+    .cert-sign-space {
+      height: 58px;
+    }
+    .cert-sign-name {
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+    @media print {
+      body { background: #fff; }
+      .navbar, .no-print, .workspace-watermark-wrap::before, .page-footer { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .tab-content { display: none !important; }
+      #tab-cert { display: block !important; }
+      .cert-sheet-outer { overflow: visible; padding: 0; }
+      .cert-page {
+        box-shadow: none;
+        margin: 0;
+        width: 297mm;
+        height: 210mm;
+        page-break-after: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar no-print">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-badge">WEB RPL SMKN KASOMALANG</span>
+        <div>
+          <h1>Penilaian &amp; Sertifikat PKL</h1>
+          <div class="navbar-sub">SMK Negeri Kasomalang • Rekap &amp; Sertifikat Digital</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('form')">1. Form Isian</button>
+        <button class="tab-btn" onclick="switchTab('data')">2. Rekap Nilai</button>
+        <button class="tab-btn" onclick="switchTab('cert')">3. Sertifikat</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container workspace-watermark-wrap">
+
+    <!-- ================= TAB 1: FORM ISIAN ================= -->
+    <section id="tab-form" class="tab-content active">
+      <div id="editBanner" class="edit-banner">
+        <span id="editBannerText">Sedang mengedit data...</span>
+        <button type="button" class="btn btn-outline btn-sm" onclick="cancelEditMode()">Batal Edit</button>
+      </div>
+
+      <form id="pklForm" onreset="handleFormReset()">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Identitas Sekolah &amp; Tempat PKL</h2>
+            <span class="card-tag">Langkah 1 dari 4</span>
+          </div>
+
+          <div class="logo-preview-wrap" style="margin-bottom: 16px;">
+            <img id="formLogoPreview" class="logo-preview" alt="Logo Sekolah" />
+            <div>
+              <label style="font-size:0.84rem;font-weight:600;display:block;margin-bottom:5px;">Logo Sekolah</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="file" id="logoFileInput" accept="image/*" style="font-size:0.82rem;" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="resetDefaultLogo()">Reset Default</button>
+              </div>
+              <span class="hint">Otomatis menggunakan logo default; bisa diganti file gambar lokal.</span>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="asalSekolah">Asal Sekolah *</label>
+              <input type="text" id="asalSekolah" required value="SMK Negeri Kasomalang" placeholder="Contoh: SMK Negeri Kasomalang" />
+            </div>
+            <div class="form-group">
+              <label for="noSertifikat">Nomor Sertifikat</label>
+              <input type="text" id="noSertifikat" placeholder="Contoh: 001/PKL-RPL/XII/2026" />
+            </div>
+            <div class="form-group">
+              <label for="namaPerusahaan">Nama Perusahaan / Tempat PKL *</label>
+              <input type="text" id="namaPerusahaan" required placeholder="Contoh: PT Karya Digital Nusantara" />
+            </div>
+            <div class="form-group">
+              <label for="kontakPerusahaan">Telepon • Email / Website Perusahaan</label>
+              <input type="text" id="kontakPerusahaan" placeholder="Contoh: 0812-xxxx-xxxx • info@perusahaan.co.id" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label for="alamatPerusahaan">Alamat Lengkap Perusahaan</label>
+            <input type="text" id="alamatPerusahaan" placeholder="Contoh: Jl. Raya Kasomalang No. 10, Subang, Jawa Barat" />
+          </div>
+
+          <div class="internal-box">
+            <h3>Pembimbing Lapangan (Internal — Masuk Rekap &amp; CSV, Tidak Tercetak di Sertifikat)</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="namaPembimbing">Nama Pembimbing Lapangan *</label>
+                <input type="text" id="namaPembimbing" required placeholder="Nama lengkap pembimbing industri" />
+              </div>
+              <div class="form-group">
+                <label for="kontakPembimbing">Kontak / No. HP Pembimbing *</label>
+                <input type="text" id="kontakPembimbing" required placeholder="Contoh: 0813xxxxxxxx" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Data Peserta PKL</h2>
+            <span class="card-tag">Langkah 2 dari 4</span>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="namaSiswa">Nama Lengkap Siswa *</label>
+              <input type="text" id="namaSiswa" required placeholder="Nama lengkap sesuai rapor/ijazah" />
+            </div>
+            <div class="form-group">
+              <label for="nisNisn">NIS / NISN</label>
+              <input type="text" id="nisNisn" placeholder="Contoh: 23241001 / 0081234567" />
+            </div>
+            <div class="form-group">
+              <label for="kelas">Kelas *</label>
+              <input type="text" id="kelas" required placeholder="Contoh: XII RPL 1" />
+            </div>
+            <div class="form-group">
+              <label for="ttl">Tempat, Tanggal Lahir</label>
+              <input type="text" id="ttl" placeholder="Contoh: Subang, 15 Mei 2009" />
+            </div>
+            <div class="form-group">
+              <label for="jurusan">Program / Konsentrasi Keahlian *</label>
+              <input type="text" id="jurusan" required value="Rekayasa Perangkat Lunak (RPL)" />
+            </div>
+            <div class="form-group">
+              <label for="divisi">Divisi / Bagian / Unit Kerja</label>
+              <input type="text" id="divisi" placeholder="Contoh: Web & Sistem Informasi" />
+            </div>
+            <div class="form-group">
+              <label for="durasiBulan">Durasi (Bulan)</label>
+              <input type="number" id="durasiBulan" min="1" max="24" placeholder="Contoh: 3" />
+            </div>
+            <div class="form-group">
+              <label for="tglMulai">Tanggal Mulai PKL</label>
+              <input type="date" id="tglMulai" />
+            </div>
+            <div class="form-group">
+              <label for="tglSelesai">Tanggal Selesai PKL</label>
+              <input type="date" id="tglSelesai" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Komponen Penilaian (Angka 0–100)</h2>
+            <span class="card-tag">Langkah 3 dari 4</span>
+          </div>
+          <p class="hint" style="margin-bottom:10px;">
+            Ketik atau gunakan panah angka <strong>0–100</strong> untuk tiap komponen. Nilai akhir dihitung otomatis dari rata-rata seluruh komponen.
+          </p>
+          <div id="scoreInputsContainer"></div>
+          <div class="score-summary">
+            <div>
+              <span class="hint" style="display:block;">Rata-rata Nilai Akhir</span>
+              <span id="liveScore" style="font-size:1.4rem;font-weight:800;color:var(--primary);">80</span>
+            </div>
+            <div style="text-align:right;">
+              <span class="hint" style="display:block;margin-bottom:3px;">Predikat Capaian</span>
+              <span id="livePredikat" class="badge badge-b">Baik</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Kompetensi &amp; Pengesahan</h2>
+            <span class="card-tag">Langkah 4 dari 4</span>
+          </div>
+          <div class="form-group" style="margin-bottom:16px;">
+            <label for="kompetensi">Kompetensi yang Dikuasai (1 baris = 1 poin)</label>
+            <textarea id="kompetensi" rows="3" placeholder="1. Membangun dan mengelola aplikasi web&#10;2. Merancang basis data dan integrasi layanan&#10;3. Melakukan dokumentasi dan pengujian sistem"></textarea>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="kota">Kota Penerbitan</label>
+              <input type="text" id="kota" placeholder="Contoh: Subang" />
+            </div>
+            <div class="form-group">
+              <label for="tglTerbit">Tanggal Penerbitan</label>
+              <input type="date" id="tglTerbit" />
+            </div>
+            <div class="form-group">
+              <label for="jabatanTtd">Jabatan Penanda Tangan</label>
+              <input type="text" id="jabatanTtd" placeholder="Contoh: Direktur / HRD / Pembimbing" />
+            </div>
+            <div class="form-group">
+              <label for="namaTtd">Nama Penanda Tangan</label>
+              <input type="text" id="namaTtd" placeholder="Nama lengkap penanda tangan" />
+            </div>
+            <div class="form-group">
+              <label for="nipTtd">NIP / NIK Penanda Tangan</label>
+              <input type="text" id="nipTtd" placeholder="Contoh: 198501012010011001 / -" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary" id="btnSubmit">Simpan ke Supabase</button>
+            <button type="button" class="btn btn-outline" id="btnCancelEdit" style="display:none;" onclick="cancelEditMode()">Batal Edit</button>
+            <button type="button" class="btn btn-success" onclick="previewFromForm()">Pratinjau Sertifikat</button>
+            <button type="reset" class="btn btn-outline">Reset</button>
+          </div>
+          <div id="formStatus" class="status-msg"></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= TAB 2: REKAP DATA & NILAI ================= -->
+    <section id="tab-data" class="tab-content">
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Rekap Data &amp; Komponen Nilai</h2>
+            <span class="hint" id="supabaseSyncInfo">Memuat data dari Supabase...</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="fetchFromSupabase(true)">Muat Ulang</button>
+            <button class="btn btn-success btn-sm" onclick="exportCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <select id="filterKelas" onchange="renderTable()">
+            <option value="">Semua Kelas</option>
+          </select>
+          <select id="filterJurusan" onchange="renderTable()">
+            <option value="">Semua Jurusan</option>
+          </select>
+          <input type="text" id="searchInput" placeholder="Cari siswa / tempat PKL..." style="min-width:210px;" oninput="renderTable()" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetFilters()">Reset Filter</button>
+          <span class="hint" id="filterCountInfo" style="margin-left:auto;"></span>
+        </div>
+
+        <div id="dataStatus" class="status-msg"></div>
+
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>No. Sertifikat</th>
+                <th>Nama Siswa</th>
+                <th>Kelas</th>
+                <th>Jurusan</th>
+                <th>Tempat PKL</th>
+                <th>Pembimbing</th>
+                <th>Kontak</th>
+                <th>Disiplin</th>
+                <th>Tanggung Jawab</th>
+                <th>Kerjasama</th>
+                <th>Inisiatif</th>
+                <th>Teknis</th>
+                <th>K3</th>
+                <th>Sikap</th>
+                <th>Nilai Akhir</th>
+                <th>Predikat</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: CETAK SERTIFIKAT ================= -->
+    <section id="tab-cert" class="tab-content">
+      <div class="card no-print cert-toolbar">
+        <div>
+          <strong>Pratinjau Sertifikat (1 Halaman A4 Landscape)</strong><br />
+          <span class="hint">Pilih <strong>A4</strong>, orientasi <strong>Landscape</strong>, dan margin minimal saat mencetak.</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-outline" onclick="switchTab('form')">Kembali ke Form</button>
+          <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div class="cert-sheet-outer">
+        <div class="cert-page" id="certPage">
+          <div class="cert-inner-border"></div>
+
+          <div>
+            <div class="cert-header">
+              <img id="certLogo" class="cert-logo" alt="Logo Sekolah" />
+              <div class="cert-header-text">
+                <div class="cert-school-name" id="cSekolahHeader">SMK NEGERI KASOMALANG</div>
+                <div class="cert-company-name" id="cPerusahaanHeader">NAMA PERUSAHAAN / TEMPAT PKL</div>
+                <div class="cert-company-meta" id="cMetaHeader">Alamat Lengkap Perusahaan • Nomor Telepon • Email / Website</div>
+              </div>
+            </div>
+
+            <div class="cert-title-block">
+              <div class="cert-title">SERTIFIKAT PRAKTIK KERJA LAPANGAN (PKL)</div>
+              <div class="cert-number">Nomor: <span id="cNoSert">-</span></div>
+            </div>
+
+            <div class="cert-body">
+              <div class="cert-given">Diberikan kepada:</div>
+              <table class="cert-bio-table">
+                <tr><td class="cert-bio-label">Nama Lengkap</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cNama">-</td></tr>
+                <tr><td class="cert-bio-label">NIS / NISN</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cNis">-</td></tr>
+                <tr><td class="cert-bio-label">Kelas</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cKelas">-</td></tr>
+                <tr><td class="cert-bio-label">Tempat, Tanggal Lahir</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cTtl">-</td></tr>
+                <tr><td class="cert-bio-label">Program / Konsentrasi Keahlian</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cJurusan">-</td></tr>
+                <tr><td class="cert-bio-label">Asal Sekolah</td><td class="cert-bio-sep">:</td><td class="cert-bio-val" id="cAsalSekolah">-</td></tr>
+              </table>
+
+              <p class="cert-narrative">
+                Telah melaksanakan dan menyelesaikan program Praktik Kerja Lapangan (PKL) pada divisi/bagian
+                <strong id="cDivisi">-</strong> terhitung sejak tanggal
+                <strong id="cTglMulai">-</strong> sampai dengan
+                <strong id="cTglSelesai">-</strong> (durasi <strong id="cDurasi">-</strong> bulan)
+                dengan hasil penilaian akhir:
+              </p>
+
+              <div class="cert-score-box">
+                Nilai Akhir: <span id="cNilai">80</span> — Predikat: <span id="cPredikat">Baik</span>
+              </div>
+
+              <div class="cert-comp-title">Ruang Lingkup &amp; Kompetensi yang Dikuasai:</div>
+              <div style="font-size:9.6pt;margin-bottom:2px;">Selama pelaksanaan PKL, peserta telah mempraktikkan dan menguasai kompetensi kerja berikut:</div>
+              <ol class="cert-comp-list" id="cKompetensi">
+                <li>Melakukan administrasi, pencatatan data, dan pelaporan harian divisi</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="cert-footer">
+            <div class="cert-sign-box">
+              <div><span id="cKota">Kota</span>, <span id="cTglTerbit">-</span></div>
+              <div id="cJabatan">Pimpinan / Pembimbing Industri,</div>
+              <div class="cert-sign-space"></div>
+              <div class="cert-sign-name" id="cNamaTtd">Nama Lengkap Penanda Tangan</div>
+              <div>NIP / NIK. <span id="cNipTtd">-</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-footer no-print">WEB RPL SMKN KASOMALANG • Sistem Penilaian &amp; Sertifikat PKL</div>
+
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://qwjciblhmfdwykgqhjws.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_7tDJLa8GrXsEvbSzadqJYw_-49Ud1OT";
+    const SUPABASE_TABLE = "pkl_records";
+
+    const DEFAULT_SCHOOL_NAME = "SMK Negeri Kasomalang";
+    const DEFAULT_MAJOR_NAME = "Rekayasa Perangkat Lunak (RPL)";
+    const DEFAULT_SCORE = 80;
+    const DEFAULT_LOGO_URL = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQYLq9iXSKYKkti1M7GQZ4fRdtIZEwORB1dNuO-DR64w2wQ8RQROh_UYA&s=10";
+
+    const ASPECTS = [
+      { key: "disiplin", label: "Disiplin & Ketepatan Waktu" },
+      { key: "tanggung_jawab", label: "Tanggung Jawab & Etos Kerja" },
+      { key: "kerjasama", label: "Kerjasama & Komunikasi Tim" },
+      { key: "inisiatif", label: "Inisiatif & Kreativitas" },
+      { key: "teknis", label: "Keterampilan Teknis / Kompetensi Kerja" },
+      { key: "k3", label: "Kerapian & Keselamatan Kerja (K3)" },
+      { key: "sikap", label: "Sikap, Sopan Santun & Penampilan" }
+    ];
+
+    let currentLogoData = DEFAULT_LOGO_URL;
+    let records = [];
+    let editingRecordId = null;
+
+    function applyLogo(src) {
+      currentLogoData = src;
+      document.getElementById("formLogoPreview").src = src;
+      document.getElementById("certLogo").src = src;
+    }
+
+    function resetDefaultLogo() {
+      document.getElementById("logoFileInput").value = "";
+      applyLogo(DEFAULT_LOGO_URL);
+    }
+
+    function syncEditUi() {
+      const isEditing = editingRecordId !== null && editingRecordId !== undefined;
+      const banner = document.getElementById("editBanner");
+      const bannerText = document.getElementById("editBannerText");
+      const btnSubmit = document.getElementById("btnSubmit");
+      const btnCancel = document.getElementById("btnCancelEdit");
+
+      if (isEditing) {
+        const siswa = document.getElementById("namaSiswa").value.trim() || "Data Terpilih";
+        bannerText.textContent = `Mode Edit Aktif — Mengubah data: ${siswa}`;
+        banner.classList.add("active");
+        btnSubmit.textContent = "Update ke Supabase";
+        btnCancel.style.display = "inline-block";
+      } else {
+        banner.classList.remove("active");
+        btnSubmit.textContent = "Simpan ke Supabase";
+        btnCancel.style.display = "none";
+      }
+    }
+
+    function cancelEditMode() {
+      editingRecordId = null;
+      document.getElementById("pklForm").reset();
+      document.getElementById("asalSekolah").value = DEFAULT_SCHOOL_NAME;
+      document.getElementById("jurusan").value = DEFAULT_MAJOR_NAME;
+      initDefaultScores();
+      syncEditUi();
+      showStatus("Mode edit dibatalkan. Form kembali ke mode input baru.", "info");
+    }
+
+    function handleFormReset() {
+      editingRecordId = null;
+      setTimeout(() => {
+        document.getElementById("asalSekolah").value = DEFAULT_SCHOOL_NAME;
+        document.getElementById("jurusan").value = DEFAULT_MAJOR_NAME;
+        initDefaultScores();
+        syncEditUi();
+      }, 30);
+    }
+
+    document.getElementById("logoFileInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => applyLogo(ev.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    const scoreContainer = document.getElementById("scoreInputsContainer");
+    ASPECTS.forEach((asp, idx) => {
+      const row = document.createElement("div");
+      row.className = "score-row";
+      row.innerHTML = `
+        <label for="scoreNum_${idx}">${idx + 1}. ${asp.label}</label>
+        <input type="number" id="scoreNum_${idx}" min="0" max="100" step="any" value="${DEFAULT_SCORE}" oninput="recalcScore()" onblur="clampScoreInput(${idx})" />
+      `;
+      scoreContainer.appendChild(row);
+    });
+
+    function initDefaultScores() {
+      ASPECTS.forEach((_, idx) => {
+        document.getElementById(`scoreNum_${idx}`).value = DEFAULT_SCORE;
+      });
+      recalcScore();
+    }
+
+    function clampScoreInput(idx) {
+      const el = document.getElementById(`scoreNum_${idx}`);
+      if (el.value === "") return;
+      let v = parseFloat(el.value);
+      if (isNaN(v)) v = DEFAULT_SCORE;
+      if (v < 0) v = 0;
+      if (v > 100) v = 100;
+      el.value = v;
+      recalcScore();
+    }
+
+    function getPredikat(score) {
+      if (score >= 86) return { text: "Sangat Baik", cls: "badge-sb" };
+      if (score >= 70) return { text: "Baik", cls: "badge-b" };
+      if (score >= 50) return { text: "Butuh Perbaikan", cls: "badge-bp" };
+      return { text: "Kurang", cls: "badge-k" };
+    }
+
+    function collectComponentScores() {
+      const components = {};
+      let total = 0;
+      ASPECTS.forEach((asp, idx) => {
+        const raw = document.getElementById(`scoreNum_${idx}`).value;
+        let skor = parseFloat(raw);
+        if (isNaN(skor)) skor = 0;
+        if (skor < 0) skor = 0;
+        if (skor > 100) skor = 100;
+        total += skor;
+        const pred = getPredikat(skor).text;
+        components[asp.key] = {
+          label: asp.label,
+          parameter: pred,
+          skor: skor
+        };
+      });
+      const avg = +(total / ASPECTS.length).toFixed(1);
+      const pred = getPredikat(avg);
+      return { components, avg, predikat: pred.text, predCls: pred.cls };
+    }
+
+    function recalcScore() {
+      const { avg, predikat, predCls } = collectComponentScores();
+      document.getElementById("liveScore").textContent = avg.toString().replace(".", ",");
+      const predEl = document.getElementById("livePredikat");
+      predEl.textContent = predikat;
+      predEl.className = "badge " + predCls;
+      return { avg, predikat };
+    }
+
+    function formatDateIndo(iso) {
+      if (!iso) return "-";
+      const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]} ${parts[0]}`;
+    }
+
+    function collectFormData() {
+      const { components, avg, predikat } = collectComponentScores();
+      const alamat = document.getElementById("alamatPerusahaan").value.trim();
+      const kontak = document.getElementById("kontakPerusahaan").value.trim();
+      const meta = [alamat, kontak].filter(Boolean).join(" • ");
+
+      const rekapKomponenText = ASPECTS.map((asp, i) =>
+        `${i + 1}. ${asp.label}: ${components[asp.key].skor}`
+      ).join(" | ");
+
+      return {
+        no_sertifikat: document.getElementById("noSertifikat").value.trim(),
+        asal_sekolah: (document.getElementById("asalSekolah").value.trim() || DEFAULT_SCHOOL_NAME),
+        nama_perusahaan: document.getElementById("namaPerusahaan").value.trim(),
+        alamat_perusahaan: alamat,
+        kontak_perusahaan: kontak,
+        meta_perusahaan: meta,
+        nama_pembimbing: document.getElementById("namaPembimbing").value.trim(),
+        kontak_pembimbing: document.getElementById("kontakPembimbing").value.trim(),
+        nama_siswa: document.getElementById("namaSiswa").value.trim(),
+        nis_nisn: document.getElementById("nisNisn").value.trim(),
+        kelas: document.getElementById("kelas").value.trim(),
+        ttl: document.getElementById("ttl").value.trim(),
+        jurusan: document.getElementById("jurusan").value.trim(),
+        divisi: document.getElementById("divisi").value.trim(),
+        tgl_mulai: document.getElementById("tglMulai").value,
+        tgl_selesai: document.getElementById("tglSelesai").value,
+        durasi_bulan: document.getElementById("durasiBulan").value.trim(),
+        komponen_nilai: components,
+        rekap_komponen_skor: rekapKomponenText,
+        nilai_akhir: avg,
+        predikat: predikat,
+        kompetensi: document.getElementById("kompetensi").value.trim(),
+        kota: document.getElementById("kota").value.trim(),
+        tgl_terbit: document.getElementById("tglTerbit").value,
+        jabatan_ttd: document.getElementById("jabatanTtd").value.trim(),
+        nama_ttd: document.getElementById("namaTtd").value.trim(),
+        nip_ttd: document.getElementById("nipTtd").value.trim(),
+        logo: currentLogoData
+      };
+    }
+
+    function fillCertificate(d) {
+      document.getElementById("certLogo").src = d.logo || currentLogoData || DEFAULT_LOGO_URL;
+      document.getElementById("cSekolahHeader").textContent = (d.asal_sekolah || DEFAULT_SCHOOL_NAME).toUpperCase();
+      document.getElementById("cPerusahaanHeader").textContent = (d.nama_perusahaan || "NAMA PERUSAHAAN / INSTANSI").toUpperCase();
+      const meta = d.meta_perusahaan || [d.alamat_perusahaan, d.kontak_perusahaan].filter(Boolean).join(" • ");
+      document.getElementById("cMetaHeader").textContent = meta || "Alamat Lengkap Perusahaan • Nomor Telepon • Email / Website";
+
+      document.getElementById("cNoSert").textContent = d.no_sertifikat || "-";
+      document.getElementById("cNama").textContent = d.nama_siswa || "-";
+      document.getElementById("cNis").textContent = d.nis_nisn || "-";
+      document.getElementById("cKelas").textContent = d.kelas || "-";
+      document.getElementById("cTtl").textContent = d.ttl || "-";
+      document.getElementById("cJurusan").textContent = d.jurusan || "-";
+      document.getElementById("cAsalSekolah").textContent = d.asal_sekolah || DEFAULT_SCHOOL_NAME;
+      document.getElementById("cDivisi").textContent = d.divisi || "-";
+      document.getElementById("cTglMulai").textContent = formatDateIndo(d.tgl_mulai);
+      document.getElementById("cTglSelesai").textContent = formatDateIndo(d.tgl_selesai);
+      document.getElementById("cDurasi").textContent = d.durasi_bulan || "-";
+      document.getElementById("cNilai").textContent = String(d.nilai_akhir ?? "-").replace(".", ",");
+      document.getElementById("cPredikat").textContent = d.predikat || "-";
+
+      const listEl = document.getElementById("cKompetensi");
+      listEl.innerHTML = "";
+      const lines = (d.kompetensi || "").split("\n").map(s => s.replace(/^\d+[\.\)]\s*/, "").trim()).filter(Boolean);
+      if (lines.length === 0) {
+        lines.push("Melakukan administrasi, pencatatan data, dan pelaporan harian divisi");
+      }
+      lines.forEach(line => {
+        const li = document.createElement("li");
+        li.textContent = line;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById("cKota").textContent = d.kota || "Kota";
+      document.getElementById("cTglTerbit").textContent = formatDateIndo(d.tgl_terbit);
+      document.getElementById("cJabatan").textContent = (d.jabatan_ttd || "Pimpinan / Pembimbing Industri") + ",";
+      document.getElementById("cNamaTtd").textContent = d.nama_ttd || "Nama Lengkap Penanda Tangan";
+      document.getElementById("cNipTtd").textContent = d.nip_ttd || "-";
+    }
+
+    function previewFromForm() {
+      fillCertificate(collectFormData());
+      switchTab("cert");
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById("formStatus");
+      el.textContent = msg;
+      el.className = "status-msg " + type;
+    }
+
+    function showDataStatus(msg, type) {
+      const el = document.getElementById("dataStatus");
+      el.textContent = msg;
+      el.className = "status-msg " + type;
+    }
+
+    function buildRowPayload(data) {
+      return {
+        no_sertifikat: data.no_sertifikat,
+        asal_sekolah: data.asal_sekolah,
+        nama_perusahaan: data.nama_perusahaan,
+        alamat_perusahaan: data.alamat_perusahaan,
+        kontak_perusahaan: data.kontak_perusahaan,
+        nama_pembimbing: data.nama_pembimbing,
+        kontak_pembimbing: data.kontak_pembimbing,
+        nama_siswa: data.nama_siswa,
+        nis_nisn: data.nis_nisn,
+        kelas: data.kelas,
+        ttl: data.ttl,
+        jurusan: data.jurusan,
+        divisi: data.divisi,
+        tgl_mulai: data.tgl_mulai,
+        tgl_selesai: data.tgl_selesai,
+        durasi_bulan: data.durasi_bulan,
+        komponen_nilai: data.komponen_nilai,
+        rekap_komponen_skor: data.rekap_komponen_skor,
+        nilai_akhir: data.nilai_akhir,
+        predikat: data.predikat,
+        kompetensi: data.kompetensi,
+        kota: data.kota,
+        tgl_terbit: data.tgl_terbit,
+        jabatan_ttd: data.jabatan_ttd,
+        nama_ttd: data.nama_ttd,
+        nip_ttd: data.nip_ttd
+      };
+    }
+
+    async function saveToSupabase(data) {
+      const rowPayload = buildRowPayload(data);
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(rowPayload)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Supabase error (${res.status}): ${errText}`);
+      }
+      return await res.json();
+    }
+
+    async function updateInSupabase(id, data) {
+      const rowPayload = buildRowPayload(data);
+      const encodedId = encodeURIComponent(String(id));
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodedId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(rowPayload)
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Supabase error (${res.status}): ${errText}`);
+      }
+      return await res.json();
+    }
+
+    async function deleteFromSupabase(id) {
+      const encodedId = encodeURIComponent(String(id));
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?id=eq.${encodedId}`, {
+        method: "DELETE",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=representation"
+        }
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Supabase error (${res.status}): ${errText}`);
+      }
+      return await res.json();
+    }
+
+    async function fetchFromSupabase(notifyUser = false) {
+      const infoEl = document.getElementById("supabaseSyncInfo");
+      if (notifyUser) infoEl.textContent = "Mengambil data terbaru dari Supabase...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=*&order=created_at.desc`, {
+          method: "GET",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Supabase error (${res.status}): ${errText}`);
+        }
+
+        const rows = await res.json();
+        records = Array.isArray(rows) ? rows : [];
+        populateFilterOptions();
+        renderTable();
+        const nowStr = new Date().toLocaleTimeString("id-ID");
+        infoEl.textContent = `Supabase (${records.length} data) • Diperbarui ${nowStr}`;
+      } catch (err) {
+        infoEl.textContent = `Gagal memuat dari Supabase: ${err.message}`;
+        renderTable();
+      }
+    }
+
+    document.getElementById("pklForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      ASPECTS.forEach((_, idx) => clampScoreInput(idx));
+      const btn = document.getElementById("btnSubmit");
+      btn.disabled = true;
+
+      const data = collectFormData();
+      fillCertificate(data);
+
+      try {
+        if (editingRecordId !== null && editingRecordId !== undefined) {
+          showStatus("Memperbarui data di Supabase...", "info");
+          await updateInSupabase(editingRecordId, data);
+          editingRecordId = null;
+          syncEditUi();
+          await fetchFromSupabase(false);
+          showStatus("Data berhasil diperbarui di Supabase!", "ok");
+        } else {
+          showStatus("Menyimpan data ke Supabase...", "info");
+          await saveToSupabase(data);
+          await fetchFromSupabase(false);
+          showStatus("Data berhasil disimpan ke Supabase dan rekap diperbarui.", "ok");
+        }
+      } catch (err) {
+        showStatus(`Gagal menyimpan ke Supabase: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function editRecord(index) {
+      const rec = records[index];
+      if (!rec) return;
+      if (rec.id === undefined || rec.id === null) {
+        showDataStatus("Data ini tidak memiliki ID unik sehingga tidak bisa diedit.", "err");
+        return;
+      }
+
+      editingRecordId = rec.id;
+
+      document.getElementById("asalSekolah").value = rec.asal_sekolah || DEFAULT_SCHOOL_NAME;
+      document.getElementById("noSertifikat").value = rec.no_sertifikat || "";
+      document.getElementById("namaPerusahaan").value = rec.nama_perusahaan || "";
+      document.getElementById("kontakPerusahaan").value = rec.kontak_perusahaan || "";
+      document.getElementById("alamatPerusahaan").value = rec.alamat_perusahaan || "";
+      document.getElementById("namaPembimbing").value = rec.nama_pembimbing || "";
+      document.getElementById("kontakPembimbing").value = rec.kontak_pembimbing || "";
+      document.getElementById("namaSiswa").value = rec.nama_siswa || "";
+      document.getElementById("nisNisn").value = rec.nis_nisn || "";
+      document.getElementById("kelas").value = rec.kelas || "";
+      document.getElementById("ttl").value = rec.ttl || "";
+      document.getElementById("jurusan").value = rec.jurusan || DEFAULT_MAJOR_NAME;
+      document.getElementById("divisi").value = rec.divisi || "";
+      document.getElementById("durasiBulan").value = rec.durasi_bulan ?? "";
+      document.getElementById("tglMulai").value = rec.tgl_mulai || "";
+      document.getElementById("tglSelesai").value = rec.tgl_selesai || "";
+      document.getElementById("kompetensi").value = rec.kompetensi || "";
+      document.getElementById("kota").value = rec.kota || "";
+      document.getElementById("tglTerbit").value = rec.tgl_terbit || "";
+      document.getElementById("jabatanTtd").value = rec.jabatan_ttd || "";
+      document.getElementById("namaTtd").value = rec.nama_ttd || "";
+      document.getElementById("nipTtd").value = rec.nip_ttd || "";
+
+      ASPECTS.forEach((asp, idx) => {
+        const val = getCompScore(rec, asp.key);
+        const num = parseFloat(String(val).replace(",", "."));
+        document.getElementById(`scoreNum_${idx}`).value = isNaN(num) ? DEFAULT_SCORE : num;
+      });
+      recalcScore();
+      syncEditUi();
+      showStatus(`Mode edit aktif untuk "${rec.nama_siswa || "Siswa"}". Klik "Update ke Supabase" untuk menyimpan perubahan.`, "info");
+      switchTab("form");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteRecord(index) {
+      const rec = records[index];
+      if (!rec) return;
+      if (rec.id === undefined || rec.id === null) {
+        showDataStatus("Data ini tidak memiliki ID unik sehingga tidak bisa dihapus.", "err");
+        return;
+      }
+
+      const label = rec.nama_siswa ? `"${rec.nama_siswa}"` : "data ini";
+      if (!confirm(`Hapus ${label} secara permanen dari Supabase?`)) return;
+
+      try {
+        showDataStatus(`Menghapus ${label} dari Supabase...`, "info");
+        await deleteFromSupabase(rec.id);
+        if (editingRecordId === rec.id) {
+          editingRecordId = null;
+          syncEditUi();
+        }
+        await fetchFromSupabase(false);
+        showDataStatus(`Data ${label} berhasil dihapus dari Supabase.`, "ok");
+      } catch (err) {
+        showDataStatus(`Gagal menghapus data: ${err.message}`, "err");
+      }
+    }
+
+    function populateFilterOptions() {
+      const kelasSelect = document.getElementById("filterKelas");
+      const jurusanSelect = document.getElementById("filterJurusan");
+      const prevKelas = kelasSelect.value;
+      const prevJurusan = jurusanSelect.value;
+
+      const uniqueKelas = [...new Set(records.map(r => (r.kelas || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
+      const uniqueJurusan = [...new Set(records.map(r => (r.jurusan || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "id"));
+
+      kelasSelect.innerHTML = `<option value="">Semua Kelas</option>` +
+        uniqueKelas.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
+      jurusanSelect.innerHTML = `<option value="">Semua Jurusan</option>` +
+        uniqueJurusan.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join("");
+
+      if (uniqueKelas.includes(prevKelas)) kelasSelect.value = prevKelas;
+      if (uniqueJurusan.includes(prevJurusan)) jurusanSelect.value = prevJurusan;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function resetFilters() {
+      document.getElementById("filterKelas").value = "";
+      document.getElementById("filterJurusan").value = "";
+      document.getElementById("searchInput").value = "";
+      renderTable();
+    }
+
+    function getFilteredRecords() {
+      const selectedKelas = (document.getElementById("filterKelas").value || "").trim().toLowerCase();
+      const selectedJurusan = (document.getElementById("filterJurusan").value || "").trim().toLowerCase();
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      return records.filter(r => {
+        const rKelas = (r.kelas || "").trim().toLowerCase();
+        const rJurusan = (r.jurusan || "").trim().toLowerCase();
+        const rNama = (r.nama_siswa || "").toLowerCase();
+        const rPerusahaan = (r.nama_perusahaan || "").toLowerCase();
+
+        const matchKelas = !selectedKelas || rKelas === selectedKelas;
+        const matchJurusan = !selectedJurusan || rJurusan === selectedJurusan;
+        const matchSearch = !q || rNama.includes(q) || rPerusahaan.includes(q) || rKelas.includes(q) || rJurusan.includes(q);
+        return matchKelas && matchJurusan && matchSearch;
+      });
+    }
+
+    function parseRekapKomponenText(text) {
+      const map = {};
+      if (!text || typeof text !== "string") return map;
+      const parts = text.split("|");
+      ASPECTS.forEach((asp, idx) => {
+        const prefix = `${idx + 1}.`;
+        const found = parts.find(p => p.trim().startsWith(prefix));
+        if (found) {
+          const m = found.match(/:\s*([0-9]+(?:[.,][0-9]+)?)\s*$/);
+          if (m) map[asp.key] = parseFloat(m[1].replace(",", "."));
+        }
+      });
+      return map;
+    }
+
+    function getCompScore(record, key) {
+      if (record && record.komponen_nilai) {
+        let comp = record.komponen_nilai;
+        if (typeof comp === "string") {
+          try { comp = JSON.parse(comp); } catch (e) { comp = null; }
+        }
+        if (comp && comp[key] && comp[key].skor !== undefined && comp[key].skor !== null && comp[key].skor !== "") {
+          return comp[key].skor;
+        }
+      }
+
+      const parsed = parseRekapKomponenText(record ? record.rekap_komponen_skor : "");
+      if (parsed[key] !== undefined) {
+        return parsed[key];
+      }
+
+      if (record && record.nilai_akhir !== undefined && record.nilai_akhir !== null && record.nilai_akhir !== "") {
+        return record.nilai_akhir;
+      }
+
+      return "-";
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("dataTableBody");
+      const countInfo = document.getElementById("filterCountInfo");
+      tbody.innerHTML = "";
+
+      const filtered = getFilteredRecords();
+      countInfo.textContent = `${filtered.length} dari ${records.length} data`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="18" style="text-align:center;color:#64748b;">Tidak ada data yang sesuai filter.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach((r, i) => {
+        const originalIdx = records.indexOf(r);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="num">${i + 1}</td>
+          <td>${escapeHtml(r.no_sertifikat || "-")}</td>
+          <td><strong>${escapeHtml(r.nama_siswa || "-")}</strong></td>
+          <td>${escapeHtml(r.kelas || "-")}</td>
+          <td>${escapeHtml(r.jurusan || "-")}</td>
+          <td>${escapeHtml(r.nama_perusahaan || "-")}</td>
+          <td>${escapeHtml(r.nama_pembimbing || "-")}</td>
+          <td>${escapeHtml(r.kontak_pembimbing || "-")}</td>
+          <td class="num">${getCompScore(r, "disiplin")}</td>
+          <td class="num">${getCompScore(r, "tanggung_jawab")}</td>
+          <td class="num">${getCompScore(r, "kerjasama")}</td>
+          <td class="num">${getCompScore(r, "inisiatif")}</td>
+          <td class="num">${getCompScore(r, "teknis")}</td>
+          <td class="num">${getCompScore(r, "k3")}</td>
+          <td class="num">${getCompScore(r, "sikap")}</td>
+          <td class="num">${r.nilai_akhir !== undefined && r.nilai_akhir !== null ? String(r.nilai_akhir).replace(".", ",") : "-"}</td>
+          <td>${escapeHtml(r.predikat || "-")}</td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-primary btn-sm" onclick="printRecord(${originalIdx})">Cetak</button>
+              <button class="btn btn-warning btn-sm" onclick="editRecord(${originalIdx})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteRecord(${originalIdx})">Hapus</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function printRecord(index) {
+      const rec = records[index];
+      if (!rec) return;
+      fillCertificate(rec);
+      switchTab("cert");
+    }
+
+    function exportCSV() {
+      const rowsToExport = getFilteredRecords();
+      if (rowsToExport.length === 0) return alert("Belum ada data untuk diekspor.");
+      const headers = [
+        "Nomor Sertifikat","Asal Sekolah","Nama Perusahaan","Alamat Perusahaan","Kontak Perusahaan",
+        "Nama Pembimbing (Internal)","Kontak Pembimbing (Internal)",
+        "Nama Siswa","NIS/NISN","Kelas","TTL","Jurusan","Divisi","Tanggal Mulai","Tanggal Selesai","Durasi (Bulan)",
+        "Disiplin","Tanggung Jawab","Kerjasama","Inisiatif","Teknis","K3","Sikap",
+        "Nilai Akhir","Predikat","Kompetensi","Kota","Tanggal Terbit","Jabatan TTD","Nama TTD","NIP/NIK TTD"
+      ];
+      const csvRows = [headers.join(",")];
+      rowsToExport.forEach(r => {
+        const vals = [
+          r.no_sertifikat, r.asal_sekolah, r.nama_perusahaan, r.alamat_perusahaan, r.kontak_perusahaan,
+          r.nama_pembimbing, r.kontak_pembimbing,
+          r.nama_siswa, r.nis_nisn, r.kelas, r.ttl, r.jurusan, r.divisi, r.tgl_mulai, r.tgl_selesai, r.durasi_bulan,
+          getCompScore(r, "disiplin"),
+          getCompScore(r, "tanggung_jawab"),
+          getCompScore(r, "kerjasama"),
+          getCompScore(r, "inisiatif"),
+          getCompScore(r, "teknis"),
+          getCompScore(r, "k3"),
+          getCompScore(r, "sikap"),
+          r.nilai_akhir, r.predikat, (r.kompetensi || "").replace(/\n/g, " | "), r.kota, r.tgl_terbit, r.jabatan_ttd, r.nama_ttd, r.nip_ttd
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        csvRows.push(vals.join(","));
+      });
+      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rekap_nilai_pkl_rpl_kasomalang.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      const idx = name === "form" ? 0 : name === "data" ? 1 : 2;
+      document.querySelectorAll(".tab-btn")[idx].classList.add("active");
+      if (name === "data") {
+        fetchFromSupabase(false);
+      }
+    }
+
+    applyLogo(DEFAULT_LOGO_URL);
+    initDefaultScores();
+    syncEditUi();
+    fetchFromSupabase(false);
+  </script>
+</body>
+</html>
