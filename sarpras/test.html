@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMKN Kasomalang — Sistem Sarpras Terpadu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 999px; }
+    .sidebar-item-active {
+      background-color: #0f766e;
+      color: #ffffff;
+      box-shadow: 0 1px 3px 0 rgba(15, 118, 110, 0.28);
+    }
+    .dark .sidebar-item-active {
+      background-color: #14b8a6;
+      color: #042f2e;
+    }
+  </style>
+</head>
+<body class="bg-[#f4f6f8] text-slate-800 dark:bg-[#0f1419] dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors duration-200">
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-slate-950/55 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- App Shell -->
+  <div class="flex-1 flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-[#fafbfc] dark:bg-[#151c24] border-r border-slate-200/90 dark:border-slate-800 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0">
+      <div class="px-5 py-4 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center border border-slate-700/60 shrink-0 overflow-hidden">
+            <img
+              src="https://yt3.googleusercontent.com/ytc/AIdro_kgg-SfDNQTT4MoWjXuiwMg31STY4TUWQmAkFdXv9s8kiM=s900-c-k-c0x00ffffff-no-rj"
+              alt="Logo SMKN Kasomalang"
+              class="w-full h-full object-cover"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <i data-lucide="building-2" class="w-5 h-5 hidden"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-teal-700 dark:text-teal-400">SIM Sarpras</p>
+            <h1 class="text-sm font-bold tracking-tight truncate">SMKN Kasomalang</h1>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Tutup Sidebar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll px-3 py-4 space-y-5">
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Utama</p>
+          <div class="space-y-1">
+            <button id="tabBtn-dashboard" onclick="switchTab('dashboard')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Dashboard</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Inventaris &amp; Sirkulasi</p>
+          <div class="space-y-1">
+            <button id="tabBtn-inventaris" onclick="switchTab('inventaris')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="package" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Aset &amp; Barang Bergerak</span>
+            </button>
+            <button id="tabBtn-mutasi" onclick="switchTab('mutasi')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Mutasi &amp; Peminjaman</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Prasarana &amp; Utilitas</p>
+          <div class="space-y-1">
+            <button id="tabBtn-ruangan" onclick="switchTab('ruangan')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="door-open" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Ruangan &amp; Bangunan</span>
+            </button>
+            <button id="tabBtn-lahan" onclick="switchTab('lahan')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Lahan &amp; Sertifikat Tanah</span>
+            </button>
+            <button id="tabBtn-listrik" onclick="switchTab('listrik')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="zap" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Kelistrikan &amp; Utilitas</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Dokumen &amp; Sistem</p>
+          <div class="space-y-1">
+            <button id="tabBtn-bast" onclick="switchTab('bast')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Arsip Scan BAST</span>
+            </button>
+            <button id="tabBtn-audit" onclick="switchTab('audit')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Audit Log &amp; Rekap Lokasi</span>
+            </button>
+            <button id="tabBtn-sql" onclick="switchTab('sql')" class="tab-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition cursor-pointer text-left">
+              <i data-lucide="terminal-square" class="w-4 h-4 shrink-0"></i>
+              <span class="truncate">Skema Basis Data</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-[#11171e] space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="text-slate-500 dark:text-slate-400">Unit Pengelola</span>
+          <span class="font-semibold text-slate-700 dark:text-slate-200">Sarpras</span>
+        </div>
+        <button onclick="copyEmailContact()" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-medium bg-white dark:bg-[#151c24] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition cursor-pointer" title="Salin email pengelola">
+          <span class="truncate text-slate-700 dark:text-slate-300">nekassarpras@gmail.com</span>
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-30 bg-[#fafbfc]/95 dark:bg-[#151c24]/95 backdrop-blur border-b border-slate-200/90 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 cursor-pointer" aria-label="Buka Sidebar">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+              </button>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="activePageTitle" class="text-base sm:text-lg font-bold tracking-tight">Dashboard</h2>
+                  <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Offline
+                  </span>
+                  <span id="sessionUserBadge" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-200 border border-teal-200 dark:border-teal-800">
+                    <i data-lucide="user-check" class="w-3 h-3"></i>
+                    <span id="sessionUserEmail">nekassarpras@gmail.com</span>
+                  </span>
+                </div>
+                <p id="activePageSubtitle" class="text-xs text-slate-500 dark:text-slate-400">
+                  Ringkasan kondisi aset, KPI sarana prasarana, dan aktivitas terbaru SMKN Kasomalang.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- Notifikasi Bell Dropdown -->
+              <div class="relative">
+                <button
+                  type="button"
+                  onclick="toggleNotifPanel()"
+                  class="relative inline-flex items-center justify-center p-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                  aria-label="Notifikasi"
+                >
+                  <i data-lucide="bell" class="w-4 h-4"></i>
+                  <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+                <div
+                  id="notifPanel"
+                  class="hidden fixed sm:absolute right-4 sm:right-0 top-16 sm:top-12 w-80 max-w-[92vw] bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden"
+                >
+                  <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Notifikasi Sarpras</h3>
+                    <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer">Tandai dibaca</button>
+                  </div>
+                  <div id="notifList" class="max-h-72 overflow-y-auto custom-scroll divide-y divide-slate-100 dark:divide-slate-800"></div>
+                </div>
+              </div>
+
+              <button onclick="toggleTheme()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                <i id="themeIcon" data-lucide="sun" class="w-3.5 h-3.5"></i>
+                <span id="themeLabel">Terang</span>
+              </button>
+              <button onclick="openSupabaseModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 transition cursor-pointer">
+                <i data-lucide="server" class="w-3.5 h-3.5"></i> Server
+              </button>
+              <button onclick="exportInventarisCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+              </button>
+              <button onclick="printLaporanResmi()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-slate-200 dark:text-slate-900 border border-slate-900 dark:border-slate-200 transition cursor-pointer">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Laporan
+              </button>
+              <button id="btnLogout" onclick="handleLogout()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:hover:bg-rose-950 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition cursor-pointer">
+                <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="protectedMain" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 hidden" aria-hidden="true">
+        <!-- TAB 0: DASHBOARD -->
+        <section id="tabContent-dashboard" class="tab-panel fade-in space-y-6">
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            <div class="bg-white dark:bg-[#151c24] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Barang</p>
+              <p id="kpiTotalItem" class="text-2xl font-extrabold mt-1">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Baik: <span id="kpiUnitBaik">0</span></p>
+            </div>
+            <div class="bg-white dark:bg-[#151c24] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ruangan</p>
+              <p id="kpiTotalRuangan" class="text-2xl font-extrabold mt-1">0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Lab &amp; Kelas</p>
+            </div>
+            <div class="bg-white dark:bg-[#151c24] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Luas Lahan</p>
+              <p id="kpiLuasLahan" class="text-xl font-extrabold mt-1">0 m²</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Persil terdata</p>
+            </div>
+            <div class="bg-white dark:bg-[#151c24] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Daya Listrik</p>
+              <p id="kpiDayaListrik" class="text-xl font-extrabold mt-1">0 kVA</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">PLN &amp; Genset</p>
+            </div>
+            <div class="bg-white dark:bg-[#151c24] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Nilai Aset</p>
+              <p id="kpiNilaiAset" class="text-lg font-extrabold mt-1 truncate">Rp 0</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Estimasi</p>
+            </div>
+            <div class="bg-white dark:bg-[#151c24] rounded-2xl p-4 border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Arsip BAST</p>
+              <p id="kpiTotalBast" class="text-lg font-extrabold mt-1">0 scan</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Tersimpan</p>
+            </div>
+          </div>
+
+          <!-- Dashboard Update Pengelolaan Terkini -->
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden shadow-2xs">
+            <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold">Update Pengelolaan Terkini</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan kondisi aset, peminjaman aktif, dan aktivitas pengelolaan terbaru.</p>
+              </div>
+              <span id="dashboardLastSync" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Memuat...</span>
+            </div>
+            <div class="p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4 space-y-2.5 bg-slate-50/50 dark:bg-[#11171e]">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ringkasan Kondisi Aset</p>
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-emerald-700 dark:text-emerald-400 font-medium">Baik</span>
+                  <span id="dashUnitBaik" class="font-bold">0 unit</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-amber-700 dark:text-amber-400 font-medium">Rusak Ringan</span>
+                  <span id="dashUnitRusakRingan" class="font-bold">0 unit</span>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-rose-700 dark:text-rose-400 font-medium">Rusak Berat</span>
+                  <span id="dashUnitRusakBerat" class="font-bold">0 unit</span>
+                </div>
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-xs">
+                  <span class="text-slate-500 dark:text-slate-400">Peminjaman Tercatat</span>
+                  <span id="dashTotalPinjam" class="font-bold text-slate-900 dark:text-slate-100">0</span>
+                </div>
+              </div>
+              <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4 space-y-2 bg-slate-50/50 dark:bg-[#11171e]">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Peminjaman &amp; Mutasi Terkini</p>
+                  <button type="button" onclick="switchTab('mutasi')" class="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer">Lihat semua</button>
+                </div>
+                <div id="dashRecentMutasi" class="space-y-2 text-xs text-slate-600 dark:text-slate-300"></div>
+              </div>
+              <div class="rounded-xl border border-slate-200/90 dark:border-slate-800 p-4 space-y-2 bg-slate-50/50 dark:bg-[#11171e]">
+                <div class="flex items-center justify-between">
+                  <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Aktivitas Sistem Terbaru</p>
+                  <button type="button" onclick="switchTab('audit')" class="text-[11px] font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer">Audit log</button>
+                </div>
+                <div id="dashRecentAudit" class="space-y-2 text-xs text-slate-600 dark:text-slate-300"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 1: BARANG INVENTARIS -->
+        <section id="tabContent-inventaris" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Inventaris Barang &amp; Perangkat</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Kelola data barang dengan modal tambah/edit.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="filterBarangCari" oninput="renderTabelBarang()" placeholder="Cari kode / nama..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none w-44" />
+              <select id="filterBarangKondisi" onchange="renderTabelBarang()" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none">
+                <option value="">Semua Kondisi</option>
+                <option value="Baik">Baik</option>
+                <option value="Rusak Ringan">Rusak Ringan</option>
+                <option value="Rusak Berat">Rusak Berat</option>
+              </select>
+              <button onclick="openBarangModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Barang
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Barang</th>
+                  <th class="py-3 px-4">Lokasi</th>
+                  <th class="py-3 px-4 text-center">Jumlah</th>
+                  <th class="py-3 px-4">Kondisi</th>
+                  <th class="py-3 px-4 text-right">Nilai</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBarang" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: MUTASI & PEMINJAMAN -->
+        <section id="tabContent-mutasi" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Mutasi &amp; Peminjaman</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Sinkronisasi otomatis lokasi barang saat mutasi ruangan.</p>
+            </div>
+            <button onclick="openMutasiModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Catat Mutasi
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Barang</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4">Data Peminjam</th>
+                  <th class="py-3 px-4">Lokasi</th>
+                  <th class="py-3 px-4 text-center">Jumlah</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMutasi" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 3: RUANGAN & BANGUNAN -->
+        <section id="tabContent-ruangan" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Ruangan &amp; Bangunan</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ruang kelas, laboratorium RPL/TKJ, bengkel, kantor, dan sanitasi.</p>
+            </div>
+            <button onclick="openRuanganModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Ruangan
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Ruangan</th>
+                  <th class="py-3 px-4">Jenis</th>
+                  <th class="py-3 px-4 text-center">Luas (m²)</th>
+                  <th class="py-3 px-4">Kondisi</th>
+                  <th class="py-3 px-4">Penanggung Jawab</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyRuangan" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 4: LAHAN & TANAH -->
+        <section id="tabContent-lahan" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Lahan &amp; Tanah Sekolah</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Sertifikat, batas persil, peruntukan, dan luas lahan SMKN Kasomalang.</p>
+            </div>
+            <button onclick="openLahanModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Lahan
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Persil</th>
+                  <th class="py-3 px-4">No. Sertifikat</th>
+                  <th class="py-3 px-4 text-center">Luas (m²)</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyLahan" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 5: LISTRIK & UTILITAS -->
+        <section id="tabContent-listrik" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Listrik &amp; Utilitas Sekolah</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">ID pelanggan PLN, genset, panel distribusi, air bersih, dan jaringan.</p>
+            </div>
+            <button onclick="openListrikModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Utilitas
+            </button>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">ID / Meteran</th>
+                  <th class="py-3 px-4">Nama Titik</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4 text-center">Daya (kVA)</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyListrik" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 6: ARSIP SCAN BAST -->
+        <section id="tabContent-bast" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+          <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold">Arsip Scan BAST</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Unggah PDF atau gambar Berita Acara Serah Terima ke penyimpanan cloud.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="filterBastCari" oninput="renderTabelBast()" placeholder="Cari nomor / pihak..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none w-44" />
+              <button onclick="printBastTemplate()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Cetak Form
+              </button>
+              <button onclick="openBastModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Upload BAST
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                  <th class="py-3 px-4">No. BAST</th>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Pihak Penerima</th>
+                  <th class="py-3 px-4">File</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBast" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 6B: AUDIT LOG & REKAP LOKASI -->
+        <section id="tabContent-audit" class="tab-panel hidden fade-in space-y-6">
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Rekapitulasi Inventaris per Lokasi</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan jumlah unit, kondisi, dan nilai aset per ruangan.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="exportRekapLokasiCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV Rekap
+                </button>
+                <button onclick="refreshAuditAndRekap()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3 px-4">Lokasi</th>
+                    <th class="py-3 px-4 text-center">Item</th>
+                    <th class="py-3 px-4 text-center">Total Unit</th>
+                    <th class="py-3 px-4 text-center">Baik</th>
+                    <th class="py-3 px-4 text-center">Rusak Rgn</th>
+                    <th class="py-3 px-4 text-center">Rusak Brt</th>
+                    <th class="py-3 px-4 text-right">Nilai Aset</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRekapLokasi" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200/90 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Audit Log Perubahan Sarpras</h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Jejak penambahan, perubahan, dan penghapusan data otomatis.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="text" id="filterAuditCari" oninput="renderAuditAndRekap()" placeholder="Cari tabel / aksi / email..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs outline-none w-52" />
+                <button onclick="exportAuditLogCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV Log
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-400 text-xs uppercase border-b border-slate-200 dark:border-slate-800">
+                    <th class="py-3 px-4">Waktu</th>
+                    <th class="py-3 px-4">Tabel</th>
+                    <th class="py-3 px-4">Aksi</th>
+                    <th class="py-3 px-4">Operator</th>
+                    <th class="py-3 px-4">Record ID</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyAuditLog" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: SKEMA BASIS DATA -->
+        <section id="tabContent-sql" class="tab-panel hidden fade-in bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold">Skema Basis Data Sarpras</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Skrip inisialisasi tabel, indeks, audit log, dan fungsi rekapitulasi.</p>
+            </div>
+            <button onclick="copySQLSchema()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Skrip
+            </button>
+          </div>
+          <pre id="sqlSchemaPreview" class="bg-slate-950 text-slate-100 text-xs rounded-xl p-4 overflow-x-auto custom-scroll leading-relaxed border border-slate-800"></pre>
+        </section>
+      </main>
+
+      <!-- Gate Lock Screen -->
+      <div id="authGateScreen" class="flex-1 flex items-center justify-center p-6">
+        <div class="max-w-md w-full bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 p-6 text-center space-y-3 shadow-sm">
+          <div class="w-11 h-11 rounded-xl bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-5 h-5"></i>
+          </div>
+          <h2 class="text-base font-bold">Akses Terkunci</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Silakan masuk menggunakan akun petugas (<code>nekassarpras@gmail.com</code>) untuk mengakses data Sarpras SMKN Kasomalang.
+          </p>
+          <div class="flex flex-wrap justify-center gap-2 pt-2">
+            <button type="button" onclick="openLoginGate()" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Masuk</button>
+            <button type="button" onclick="openSupabaseModal()" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer">Konfigurasi Server</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="border-t border-slate-200/90 dark:border-slate-800 bg-[#fafbfc] dark:bg-[#151c24] py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <p>SMKN Kasomalang • Sistem Sarpras Terpadu</p>
+          <p>Kontak Sarpras: <span class="font-medium text-slate-700 dark:text-slate-200">nekassarpras@gmail.com</span></p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-slate-900 dark:bg-slate-800 text-white flex items-center justify-center border border-slate-700/60 shrink-0 overflow-hidden">
+          <img
+            src="https://yt3.googleusercontent.com/ytc/AIdro_kgg-SfDNQTT4MoWjXuiwMg31STY4TUWQmAkFdXv9s8kiM=s900-c-k-c0x00ffffff-no-rj"
+            alt="Logo SMKN Kasomalang"
+            class="w-full h-full object-cover"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <i data-lucide="building-2" class="w-6 h-6 hidden"></i>
+        </div>
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">SMKN Kasomalang</p>
+          <h2 class="text-xl font-bold mt-0.5">Login Petugas Sarpras</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Masuk menggunakan akun petugas terdaftar.</p>
+        </div>
+      </div>
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input id="loginEmail" type="email" value="nekassarpras@gmail.com" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm outline-none focus:ring-2 focus:ring-teal-600/30" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm outline-none focus:ring-2 focus:ring-teal-600/30" />
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs rounded-xl p-3 bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200 dark:border-rose-800"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white dark:bg-teal-500 dark:hover:bg-teal-400 dark:text-slate-950 text-sm font-semibold transition cursor-pointer">
+          Masuk
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- KONFIGURASI SERVER MODAL -->
+  <div id="supabaseModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Konfigurasi Server</h3>
+        <button onclick="closeSupabaseModal()" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Endpoint URL</label>
+          <input id="inputSupabaseUrl" type="url" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Kunci Publik (API Key)</label>
+          <textarea id="inputSupabaseKey" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-xs font-mono outline-none"></textarea>
+        </div>
+        <div id="supabaseStatusMsg" class="hidden text-xs rounded-xl p-3"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="testSupabaseConnection()" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer">Test Koneksi</button>
+          <button type="button" onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan &amp; Hubungkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARANG MODAL -->
+  <div id="barangModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Barang Inventaris</h3><button onclick="closeModal('barangModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveBarang(event)" class="space-y-3">
+        <input type="hidden" id="barangEditId" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Kode</label><input id="barangKode" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Jumlah</label><input id="barangJumlah" type="number" min="0" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nama Barang</label><input id="barangNama" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Lokasi</label><input id="barangLokasi" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Kondisi</label><select id="barangKondisi" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>Baik</option><option>Rusak Ringan</option><option>Rusak Berat</option></select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Nilai Aset (Rp)</label><input id="barangNilai" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('barangModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold cursor-pointer">Batal</button><button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 text-white dark:bg-teal-500 dark:text-slate-950 text-xs font-semibold cursor-pointer">Simpan</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MUTASI MODAL -->
+  <div id="mutasiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-[#151c24] rounded-2xl border border-slate-200/90 dark:border-slate-800 max-w-lg w-full p-6 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between"><h3 class="text-base font-bold">Catat Mutasi / Peminjaman</h3><button onclick="closeModal('mutasiModal')" class="cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button></div>
+      <form onsubmit="handleSaveMutasi(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Tanggal</label><input id="mutasiTanggal" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Jenis</label><select id="mutasiJenis" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"><option>Mutasi Ruangan</option><option>Peminjaman</option><option>Pengembalian</option></select></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Barang</label><select id="mutasiBarangId" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm"></select></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-xs font-semibold mb-1">Data Peminjam / PJ</label><input id="mutasiPeminjam" required placeholder="Nama peminjam / guru / kelas" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+          <div><label class="block text-xs font-semibold mb-1">Lokasi Tujuan / Penggunaan</label><input id="mutasiLokasi" required placeholder="Misal: Lab RPL 2 / Kelas X" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm" /></div>
+        </div>
+        <div><label class="block text-xs font-semibold mb-1">Jumlah</label><input id="mutasiJumlah" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-8
